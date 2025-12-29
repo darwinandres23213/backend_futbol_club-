@@ -68,8 +68,10 @@ class StoreUsuarioRequest extends FormRequest
                 'string',
                 Rule::in(['activo', 'inactivo', 'bloqueado']),
             ],
+            // fecha_creacion se establece automáticamente en el backend, no debe enviarse desde el frontend
             'fecha_creacion' => [
-                'required',
+                'sometimes',
+                'nullable',
                 'date',
                 'before_or_equal:today',
             ],
@@ -138,6 +140,13 @@ class StoreUsuarioRequest extends FormRequest
                 'max:50',
                 Rule::in(['padre', 'madre', 'tutor', 'abuelo', 'abuela', 'tio', 'tia', 'otro']),
             ],
+            // Campo opcional para foto de perfil
+            'foto_url' => [
+                'sometimes',
+                'nullable',
+                'string',
+                'max:500',
+            ],
         ];
     }
 
@@ -175,7 +184,6 @@ class StoreUsuarioRequest extends FormRequest
             'estado.string' => 'El estado debe ser una cadena de texto.',
             'estado.in' => 'El estado seleccionado no es válido. Los estados permitidos son: activo, inactivo, bloqueado.',
 
-            'fecha_creacion.required' => 'El campo fecha de creación es obligatorio.',
             'fecha_creacion.date' => 'La fecha de creación debe ser una fecha válida.',
             'fecha_creacion.before_or_equal' => 'La fecha de creación no puede ser posterior a hoy.',
 

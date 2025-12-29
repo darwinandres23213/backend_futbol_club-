@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Usuarios;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Usuarios\StoreFotoUsuarioRequest;
+use App\Http\Requests\Usuarios\UpdateFotoUsuarioRequest;
 use App\Models\Usuario\FotoUsuario;
 use App\Services\Usuarios\Contracts\FotoUsuarioServiceInterface;
 use App\Traits\ApiResponse;
@@ -39,12 +41,10 @@ class FotoUsuarioController extends Controller
         }
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreFotoUsuarioRequest $request): JsonResponse
     {
-        $this->authorize('create', FotoUsuario::class);
-
         try {
-            $foto = $this->fotoUsuarioService->create($request->all());
+            $foto = $this->fotoUsuarioService->create($request->validated());
 
             return $this->successResponse($foto, 'Foto de usuario creada exitosamente', 201);
         } catch (\Exception $e) {
@@ -52,13 +52,13 @@ class FotoUsuarioController extends Controller
         }
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(UpdateFotoUsuarioRequest $request, int $id): JsonResponse
     {
         try {
             $foto = $this->fotoUsuarioService->getById($id);
             $this->authorize('update', $foto);
 
-            $foto = $this->fotoUsuarioService->update($id, $request->all());
+            $foto = $this->fotoUsuarioService->update($id, $request->validated());
 
             return $this->successResponse($foto, 'Foto de usuario actualizada exitosamente');
         } catch (\Exception $e) {

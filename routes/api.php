@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\Inventario\MovimientoInventarioController;
 use App\Http\Controllers\Api\Notificaciones\NotificacionController;
 use App\Http\Controllers\Api\Canchas\CanchaController;
 use App\Http\Controllers\Api\Entrenamientos\EntrenamientoController;
+use App\Http\Controllers\Api\UploadController;
 use Illuminate\Support\Facades\Route;
 
 // Rutas públicas (sin autenticación)
@@ -68,6 +69,10 @@ Route::prefix('v1')->middleware(['auth:api'])->group(function () {
     Route::get('/entrenamientos/cancha/{canchaId}', [EntrenamientoController::class, 'byCancha']);
     Route::get('/entrenamientos/fecha', [EntrenamientoController::class, 'byFecha']);
     Route::get('/entrenamientos/rango-fechas', [EntrenamientoController::class, 'byRangoFechas']);
+
+    // Upload de archivos (para todos los usuarios autenticados)
+    Route::post('/upload', [UploadController::class, 'upload']);
+    Route::delete('/upload', [UploadController::class, 'delete']);
 });
 
 // ============================================

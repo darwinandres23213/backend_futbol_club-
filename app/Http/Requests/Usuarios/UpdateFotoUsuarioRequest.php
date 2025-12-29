@@ -39,12 +39,10 @@ class UpdateFotoUsuarioRequest extends FormRequest
                 'string',
                 'max:500',
             ],
-            'es_principal' => [
-                'sometimes',
-                'boolean',
-            ],
+            // fecha_subida se establece automáticamente en el backend, no debe enviarse desde el frontend
             'fecha_subida' => [
                 'sometimes',
+                'nullable',
                 'date',
             ],
         ];
@@ -58,8 +56,6 @@ class UpdateFotoUsuarioRequest extends FormRequest
 
             'url_foto.string' => 'La URL de foto debe ser una cadena de texto.',
             'url_foto.max' => 'La URL de foto no puede tener más de 500 caracteres.',
-
-            'es_principal.boolean' => 'El campo es principal debe ser verdadero o falso.',
 
             'fecha_subida.date' => 'La fecha de subida debe ser una fecha válida.',
         ];

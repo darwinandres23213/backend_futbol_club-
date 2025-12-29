@@ -37,14 +37,10 @@ class FotoUsuarioService implements FotoUsuarioServiceInterface
 
     public function create(array $data): FotoUsuario
     {
-        // Establecer fecha_subida si no está presente
+        // Establecer fecha_subida automáticamente con la fecha actual (zona horaria configurada en config/app.php)
+        // No se debe recibir desde el frontend
         if (!isset($data['fecha_subida'])) {
-            $data['fecha_subida'] = Carbon::now();
-        }
-
-        // Establecer es_principal como false por defecto
-        if (!isset($data['es_principal'])) {
-            $data['es_principal'] = false;
+            $data['fecha_subida'] = Carbon::now()->format('Y-m-d');
         }
 
         return $this->fotoUsuarioRepository->create($data);

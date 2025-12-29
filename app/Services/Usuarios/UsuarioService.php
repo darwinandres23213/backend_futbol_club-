@@ -8,6 +8,7 @@ use App\Services\Usuarios\Contracts\UsuarioServiceInterface;
 use App\Services\Jugadores\Contracts\JugadorServiceInterface;
 use App\Services\Usuarios\Contracts\EntrenadorServiceInterface;
 use App\Services\Usuarios\Contracts\AcudienteServiceInterface;
+use App\Services\Usuarios\Contracts\FotoUsuarioServiceInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Hash;
@@ -19,7 +20,8 @@ class UsuarioService implements UsuarioServiceInterface
         private readonly UsuarioRepositoryInterface $usuarioRepository,
         private readonly JugadorServiceInterface $jugadorService,
         private readonly EntrenadorServiceInterface $entrenadorService,
-        private readonly AcudienteServiceInterface $acudienteService
+        private readonly AcudienteServiceInterface $acudienteService,
+        private readonly FotoUsuarioServiceInterface $fotoUsuarioService
     ) {
     }
 
@@ -55,9 +57,10 @@ class UsuarioService implements UsuarioServiceInterface
             $data['password'] = Hash::make($data['password']);
         }
 
-        // Establecer fecha_creacion si no está presente
+        // Establecer fecha_creacion automáticamente con la fecha actual (zona horaria configurada en config/app.php)
+        // No se debe recibir desde el frontend
         if (!isset($data['fecha_creacion'])) {
-            $data['fecha_creacion'] = now();
+            $data['fecha_creacion'] = now()->format('Y-m-d');
         }
 
         // Establecer estado por defecto como 'activo' si no está presente
@@ -69,11 +72,12 @@ class UsuarioService implements UsuarioServiceInterface
     }
 
     /**
-     * Crear usuario completo con su registro específico según el rol (con transacción)
+     * Crear usuario completo con su registro específico según el rol y foto (con transacción)
+     * Si falla cualquier parte, se hace rollback de todo
      */
-    public function createWithRoleData(array $usuarioData, array $roleData = []): Usuario
+    public function createWithRoleData(array $usuarioData, array $roleData = [], ?string $fotoUrl = null): Usuario
     {
-        return DB::transaction(function () use ($usuarioData, $roleData) {
+        return DB::transaction(function () use ($usuarioData, $roleData, $fotoUrl) {
             // Crear el usuario
             $usuario = $this->create($usuarioData);
             
@@ -89,9 +93,18 @@ class UsuarioService implements UsuarioServiceInterface
                     $roleData['usuario_id'] = $usuario->id;
                     $this->acudienteService->create($roleData);
                 }
+                
+                // Crear foto si existe
+                if ($fotoUrl) {
+                    $this->fotoUsuarioService->create([
+                        'usuario_id' => $usuario->id,
+                        'url_foto' => $fotoUrl,
+                        // fecha_subida se establece automáticamente en el servicio
+                    ]);
+                }
             } catch (\Exception $e) {
-                // Si falla la creación del registro específico, eliminar el usuario y lanzar excepción
-                $this->delete($usuario->id);
+                // Si falla la creación del registro específico o la foto, la transacción hará rollback automáticamente
+                // Lanzar excepción para que el controlador maneje el error y el frontend pueda eliminar el archivo
                 throw $e;
             }
             

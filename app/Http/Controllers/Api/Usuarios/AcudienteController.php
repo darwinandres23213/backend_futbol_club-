@@ -19,7 +19,7 @@ class AcudienteController extends Controller
 
     public function index(): JsonResponse
     {
-        $acudientes = $this->acudienteService->getAll();
+        $acudientes = $this->acudienteService->getAll(['usuario']);
 
         return $this->successResponse($acudientes, 'Acudientes obtenidos exitosamente');
     }
@@ -27,7 +27,7 @@ class AcudienteController extends Controller
     public function show(int $id): JsonResponse
     {
         try {
-            $acudiente = $this->acudienteService->getById($id);
+            $acudiente = $this->acudienteService->getById($id, ['usuario']);
 
             return $this->successResponse($acudiente, 'Acudiente obtenido exitosamente');
         } catch (\Exception $e) {

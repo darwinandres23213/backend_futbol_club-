@@ -49,6 +49,7 @@ class UsuarioController extends Controller
             $rol = $validated['rol'] ?? null;
             
             // Separar datos del usuario de los datos específicos del rol
+            // fecha_creacion se establece automáticamente en UsuarioService::create()
             $usuarioData = [
                 'nombre' => $validated['nombre'],
                 'email' => $validated['email'],
@@ -56,7 +57,7 @@ class UsuarioController extends Controller
                 'password' => $validated['password'],
                 'rol' => $rol,
                 'estado' => $validated['estado'] ?? 'activo',
-                'fecha_creacion' => $validated['fecha_creacion'] ?? now(),
+                // No incluir fecha_creacion aquí, se establece automáticamente en el servicio
             ];
             
             $roleData = [];
@@ -89,9 +90,12 @@ class UsuarioController extends Controller
                 $roleData = array_filter($roleData, fn($value) => $value !== null);
             }
             
-            // Usar el método con transacción si hay datos del rol
-            if (!empty($roleData) && method_exists($this->usuarioService, 'createWithRoleData')) {
-                $usuario = $this->usuarioService->createWithRoleData($usuarioData, $roleData);
+            // Obtener foto URL si existe
+            $fotoUrl = $validated['foto_url'] ?? null;
+            
+            // Usar el método con transacción si hay datos del rol o foto
+            if ((!empty($roleData) || $fotoUrl) && method_exists($this->usuarioService, 'createWithRoleData')) {
+                $usuario = $this->usuarioService->createWithRoleData($usuarioData, $roleData, $fotoUrl);
             } else {
                 $usuario = $this->usuarioService->create($usuarioData);
             }

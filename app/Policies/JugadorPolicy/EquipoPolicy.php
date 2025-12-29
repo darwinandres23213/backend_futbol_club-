@@ -10,6 +10,17 @@ class EquipoPolicy
 {
     use HasJugadorAccess;
 
+    public function viewAny(Usuario $user): bool
+    {
+        // Permitir acceso si tiene el rol adecuado
+        // La verificación de existencia del registro se hace en el controlador
+        return match ($user->rol) {
+            'administrador', 'directivo' => true,
+            'entrenador', 'acudiente' => true,
+            default => false,
+        };
+    }
+
     public function view(Usuario $user, Equipo $equipo): bool
     {
         if ($this->isAdministrador($user)) {

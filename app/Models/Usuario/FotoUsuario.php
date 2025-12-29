@@ -15,12 +15,10 @@ class FotoUsuario extends Model
     protected $fillable = [
         'usuario_id',
         'url_foto',
-        'es_principal',
         'fecha_subida',
     ];
 
     protected $casts = [
-        'es_principal' => 'boolean',
         'fecha_subida' => 'date',
     ];
 

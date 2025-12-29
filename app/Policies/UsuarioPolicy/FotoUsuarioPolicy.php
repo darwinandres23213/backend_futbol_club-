@@ -9,6 +9,12 @@ class FotoUsuarioPolicy
 {
     public function create(Usuario $user): bool
     {
+        // Los administradores pueden crear fotos para cualquier usuario
+        if ($user->rol === 'administrador' || $user->rol === 'directivo') {
+            return true;
+        }
+        
+        // Los usuarios pueden crear fotos solo para sí mismos
         $usuarioId = request()->input('usuario_id');
         return $usuarioId && (int) $usuarioId === $user->id;
     }

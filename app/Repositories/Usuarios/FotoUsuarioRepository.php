@@ -36,9 +36,10 @@ class FotoUsuarioRepository implements FotoUsuarioRepositoryInterface
 
     public function findPrincipalByUsuario(int $usuarioId, array $with = []): ?FotoUsuario
     {
+        // Sin el campo es_principal, retornamos la primera foto del usuario
         return $this->model->with($with)
             ->where('usuario_id', $usuarioId)
-            ->where('es_principal', true)
+            ->orderBy('created_at', 'desc')
             ->first();
     }
 
@@ -61,15 +62,10 @@ class FotoUsuarioRepository implements FotoUsuarioRepositoryInterface
 
     public function marcarComoPrincipal(int $id, int $usuarioId): bool
     {
-        return DB::transaction(function () use ($id, $usuarioId) {
-            // Desmarcar todas las fotos del usuario como principales
-            $this->model->where('usuario_id', $usuarioId)
-                ->update(['es_principal' => false]);
-
-            // Marcar la foto seleccionada como principal
-            $foto = $this->findOrFail($id);
-            return $foto->update(['es_principal' => true]);
-        });
+        // Sin el campo es_principal, este método ya no tiene sentido
+        // Se mantiene para compatibilidad pero no hace nada
+        // Si se necesita funcionalidad similar, se puede implementar con otra lógica
+        return true;
     }
 }
 
