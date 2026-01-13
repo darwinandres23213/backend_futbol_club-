@@ -4,6 +4,7 @@ namespace App\Repositories\Inventario;
 
 use App\Models\Inventario\MovimientoInventario;
 use App\Repositories\Inventario\Contracts\MovimientoInventarioRepositoryInterface;
+use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -49,12 +50,12 @@ class MovimientoInventarioRepository implements MovimientoInventarioRepositoryIn
         return $this->model->with($with)->where('tipo', $tipo)->get();
     }
 
-    public function findByFecha(\Carbon\Carbon $fecha, array $with = []): Collection
+    public function findByFecha(Carbon $fecha, array $with = []): Collection
     {
         return $this->model->with($with)->whereDate('fecha', $fecha)->get();
     }
 
-    public function findByRangoFechas(\Carbon\Carbon $fechaInicio, \Carbon\Carbon $fechaFin, array $with = []): Collection
+    public function findByRangoFechas(Carbon $fechaInicio, Carbon $fechaFin, array $with = []): Collection
     {
         return $this->model->with($with)
             ->whereBetween('fecha', [$fechaInicio, $fechaFin])

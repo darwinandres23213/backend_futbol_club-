@@ -74,15 +74,7 @@ class PagoJugadorService implements PagoJugadorServiceInterface
 
     public function create(array $data): PagoJugador
     {
-        // Validar que el mes esté entre 1 y 12
-        if (isset($data['mes']) && ($data['mes'] < 1 || $data['mes'] > 12)) {
-            throw new \InvalidArgumentException('El mes debe estar entre 1 y 12');
-        }
-
-        // Validar que el año sea válido
-        if (isset($data['anio']) && $data['anio'] < 2000) {
-            throw new \InvalidArgumentException('El año debe ser válido');
-        }
+        $this->validateMesAnio($data);
 
         // Establecer fecha_pago si no está presente
         if (!isset($data['fecha_pago'])) {
@@ -94,18 +86,21 @@ class PagoJugadorService implements PagoJugadorServiceInterface
 
     public function update(int $id, array $data): PagoJugador
     {
-        // Validar que el mes esté entre 1 y 12
+        $this->validateMesAnio($data);
+
+        $this->pagoJugadorRepository->update($id, $data);
+        return $this->pagoJugadorRepository->findOrFail($id);
+    }
+
+    private function validateMesAnio(array $data): void
+    {
         if (isset($data['mes']) && ($data['mes'] < 1 || $data['mes'] > 12)) {
             throw new \InvalidArgumentException('El mes debe estar entre 1 y 12');
         }
 
-        // Validar que el año sea válido
         if (isset($data['anio']) && $data['anio'] < 2000) {
             throw new \InvalidArgumentException('El año debe ser válido');
         }
-
-        $this->pagoJugadorRepository->update($id, $data);
-        return $this->pagoJugadorRepository->findOrFail($id);
     }
 
     public function delete(int $id): bool

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Torneos;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Torneos\StoreInscripcionTorneoRequest;
+use App\Http\Requests\Torneos\UpdateInscripcionTorneoRequest;
 use App\Services\Torneos\Contracts\InscripcionTorneoServiceInterface;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -35,10 +37,10 @@ class InscripcionTorneoController extends Controller
         }
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreInscripcionTorneoRequest $request): JsonResponse
     {
         try {
-            $inscripcion = $this->inscripcionTorneoService->create($request->all());
+            $inscripcion = $this->inscripcionTorneoService->create($request->validated());
 
             return $this->successResponse($inscripcion, 'Inscripción creada exitosamente', 201);
         } catch (\Exception $e) {
@@ -46,10 +48,10 @@ class InscripcionTorneoController extends Controller
         }
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(UpdateInscripcionTorneoRequest $request, int $id): JsonResponse
     {
         try {
-            $inscripcion = $this->inscripcionTorneoService->update($id, $request->all());
+            $inscripcion = $this->inscripcionTorneoService->update($id, $request->validated());
 
             return $this->successResponse($inscripcion, 'Inscripción actualizada exitosamente');
         } catch (\Exception $e) {

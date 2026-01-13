@@ -44,23 +44,24 @@ class EntrenadorService implements EntrenadorServiceInterface
 
     public function create(array $data): Entrenador
     {
-        // Validar que años_experiencia no sea negativo
-        if (isset($data['años_experiencia']) && $data['años_experiencia'] < 0) {
-            throw new \InvalidArgumentException('Los años de experiencia no pueden ser negativos');
-        }
+        $this->validateNonNegativeExperience($data);
 
         return $this->entrenadorRepository->create($data);
     }
 
     public function update(int $id, array $data): Entrenador
     {
-        // Validar que años_experiencia no sea negativo
-        if (isset($data['años_experiencia']) && $data['años_experiencia'] < 0) {
-            throw new \InvalidArgumentException('Los años de experiencia no pueden ser negativos');
-        }
+        $this->validateNonNegativeExperience($data);
 
         $this->entrenadorRepository->update($id, $data);
         return $this->entrenadorRepository->findOrFail($id);
+    }
+
+    private function validateNonNegativeExperience(array $data): void
+    {
+        if (isset($data['años_experiencia']) && $data['años_experiencia'] < 0) {
+            throw new \InvalidArgumentException('Los años de experiencia no pueden ser negativos');
+        }
     }
 
     public function delete(int $id): bool

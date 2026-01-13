@@ -3,6 +3,7 @@
 namespace App\Services\Cuotas\Contracts;
 
 use App\Models\Cuota\Cuota;
+use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -31,7 +32,7 @@ interface CuotaServiceInterface
     /**
      * Obtener cuota activa por categoría y fecha
      */
-    public function getActivaByCategoria(int $categoriaId, \Carbon\Carbon $fecha = null, array $with = []): ?Cuota;
+    public function getActivaByCategoria(int $categoriaId, Carbon $fecha = null, array $with = []): ?Cuota;
 
     /**
      * Crear una nueva cuota

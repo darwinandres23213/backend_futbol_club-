@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Usuarios;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Usuarios\StoreEntrenadorRequest;
+use App\Http\Requests\Usuarios\UpdateEntrenadorRequest;
 use App\Services\Usuarios\Contracts\EntrenadorServiceInterface;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -45,10 +47,10 @@ class EntrenadorController extends Controller
         }
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreEntrenadorRequest $request): JsonResponse
     {
         try {
-            $entrenador = $this->entrenadorService->create($request->all());
+            $entrenador = $this->entrenadorService->create($request->validated());
 
             return $this->successResponse($entrenador, self::MSG_ENTRENADOR_CREADO, 201);
         } catch (\Exception $e) {
@@ -56,10 +58,10 @@ class EntrenadorController extends Controller
         }
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(UpdateEntrenadorRequest $request, int $id): JsonResponse
     {
         try {
-            $entrenador = $this->entrenadorService->update($id, $request->all());
+            $entrenador = $this->entrenadorService->update($id, $request->validated());
 
             return $this->successResponse($entrenador, self::MSG_ENTRENADOR_ACTUALIZADO);
         } catch (\Exception $e) {

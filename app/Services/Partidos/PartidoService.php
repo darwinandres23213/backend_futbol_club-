@@ -42,12 +42,12 @@ class PartidoService implements PartidoServiceInterface
         return $this->partidoRepository->findByTorneo($torneoId, $with);
     }
 
-    public function getByFecha(\Carbon\Carbon $fecha, array $with = []): Collection
+    public function getByFecha(Carbon $fecha, array $with = []): Collection
     {
         return $this->partidoRepository->findByFecha($fecha, $with);
     }
 
-    public function getByRangoFechas(\Carbon\Carbon $fechaInicio, \Carbon\Carbon $fechaFin, array $with = []): Collection
+    public function getByRangoFechas(Carbon $fechaInicio, Carbon $fechaFin, array $with = []): Collection
     {
         // Validar que fechaInicio sea anterior a fechaFin
         if ($fechaInicio->greaterThan($fechaFin)) {
@@ -59,27 +59,24 @@ class PartidoService implements PartidoServiceInterface
 
     public function create(array $data): Partido
     {
-        // Validar que hora_inicio sea menor que hora_fin
-        if (isset($data['hora_inicio']) && isset($data['hora_fin'])) {
-            if ($data['hora_inicio'] >= $data['hora_fin']) {
-                throw new \InvalidArgumentException('La hora de inicio debe ser anterior a la hora de fin');
-            }
-        }
+        $this->validateTimeRange($data);
 
         return $this->partidoRepository->create($data);
     }
 
     public function update(int $id, array $data): Partido
     {
-        // Validar que hora_inicio sea menor que hora_fin
-        if (isset($data['hora_inicio']) && isset($data['hora_fin'])) {
-            if ($data['hora_inicio'] >= $data['hora_fin']) {
-                throw new \InvalidArgumentException('La hora de inicio debe ser anterior a la hora de fin');
-            }
-        }
+        $this->validateTimeRange($data);
 
         $this->partidoRepository->update($id, $data);
         return $this->partidoRepository->findOrFail($id);
+    }
+
+    private function validateTimeRange(array $data): void
+    {
+        if (isset($data['hora_inicio']) && isset($data['hora_fin']) && $data['hora_inicio'] >= $data['hora_fin']) {
+            throw new \InvalidArgumentException('La hora de inicio debe ser anterior a la hora de fin');
+        }
     }
 
     public function delete(int $id): bool

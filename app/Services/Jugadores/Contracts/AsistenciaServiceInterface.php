@@ -3,6 +3,7 @@
 namespace App\Services\Jugadores\Contracts;
 
 use App\Models\Jugador\Asistencia;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
 interface AsistenciaServiceInterface
@@ -25,7 +26,7 @@ interface AsistenciaServiceInterface
     /**
      * Obtener asistencias por fecha
      */
-    public function getByFecha(\Carbon\Carbon $fecha, array $with = []): Collection;
+    public function getByFecha(Carbon $fecha, array $with = []): Collection;
 
     /**
      * Obtener asistencias por estado
@@ -35,7 +36,7 @@ interface AsistenciaServiceInterface
     /**
      * Obtener asistencias por jugador y rango de fechas
      */
-    public function getByJugadorRangoFechas(int $jugadorId, \Carbon\Carbon $fechaInicio, \Carbon\Carbon $fechaFin, array $with = []): Collection;
+    public function getByJugadorRangoFechas(int $jugadorId, Carbon $fechaInicio, Carbon $fechaFin, array $with = []): Collection;
 
     /**
      * Crear una nueva asistencia

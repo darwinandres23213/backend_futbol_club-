@@ -47,15 +47,7 @@ class LesionService implements LesionServiceInterface
 
     public function create(array $data): Lesion
     {
-        // Validar que fecha_inicio sea anterior a fecha_fin si ambas están presentes
-        if (isset($data['fecha_inicio']) && isset($data['fecha_fin'])) {
-            $fechaInicio = Carbon::parse($data['fecha_inicio']);
-            $fechaFin = Carbon::parse($data['fecha_fin']);
-
-            if ($fechaInicio->greaterThan($fechaFin)) {
-                throw new \InvalidArgumentException('La fecha de inicio debe ser anterior a la fecha de fin');
-            }
-        }
+        $this->validateDateRange($data);
 
         // Establecer estado como 'activa' por defecto si no está presente
         if (!isset($data['estado'])) {
@@ -67,7 +59,14 @@ class LesionService implements LesionServiceInterface
 
     public function update(int $id, array $data): Lesion
     {
-        // Validar que fecha_inicio sea anterior a fecha_fin si ambas están presentes
+        $this->validateDateRange($data);
+
+        $this->lesionRepository->update($id, $data);
+        return $this->lesionRepository->findOrFail($id);
+    }
+
+    private function validateDateRange(array $data): void
+    {
         if (isset($data['fecha_inicio']) && isset($data['fecha_fin'])) {
             $fechaInicio = Carbon::parse($data['fecha_inicio']);
             $fechaFin = Carbon::parse($data['fecha_fin']);
@@ -76,9 +75,6 @@ class LesionService implements LesionServiceInterface
                 throw new \InvalidArgumentException('La fecha de inicio debe ser anterior a la fecha de fin');
             }
         }
-
-        $this->lesionRepository->update($id, $data);
-        return $this->lesionRepository->findOrFail($id);
     }
 
     public function delete(int $id): bool

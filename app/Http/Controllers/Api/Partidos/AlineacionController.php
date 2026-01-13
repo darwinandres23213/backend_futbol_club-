@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Partidos;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Torneos\StoreAlineacionRequest;
+use App\Http\Requests\Torneos\UpdateAlineacionRequest;
 use App\Models\Partido\Alineacion;
 use App\Services\Partidos\Contracts\AlineacionServiceInterface;
 use App\Traits\ApiResponse;
@@ -39,12 +41,12 @@ class AlineacionController extends Controller
         }
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreAlineacionRequest $request): JsonResponse
     {
         $this->authorize('create', Alineacion::class);
 
         try {
-            $alineacion = $this->alineacionService->create($request->all());
+            $alineacion = $this->alineacionService->create($request->validated());
 
             return $this->successResponse($alineacion, 'Alineación creada exitosamente', 201);
         } catch (\Exception $e) {
@@ -52,13 +54,13 @@ class AlineacionController extends Controller
         }
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(UpdateAlineacionRequest $request, int $id): JsonResponse
     {
         try {
             $alineacion = $this->alineacionService->getById($id);
             $this->authorize('update', $alineacion);
 
-            $alineacion = $this->alineacionService->update($id, $request->all());
+            $alineacion = $this->alineacionService->update($id, $request->validated());
 
             return $this->successResponse($alineacion, 'Alineación actualizada exitosamente');
         } catch (\Exception $e) {

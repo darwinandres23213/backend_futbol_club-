@@ -4,6 +4,7 @@ namespace App\Repositories\Jugadores;
 
 use App\Models\Jugador\Asistencia;
 use App\Repositories\Jugadores\Contracts\AsistenciaRepositoryInterface;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
 class AsistenciaRepository implements AsistenciaRepositoryInterface
@@ -33,7 +34,7 @@ class AsistenciaRepository implements AsistenciaRepositoryInterface
         return $this->model->with($with)->where('jugador_id', $jugadorId)->get();
     }
 
-    public function findByFecha(\Carbon\Carbon $fecha, array $with = []): Collection
+    public function findByFecha(Carbon $fecha, array $with = []): Collection
     {
         return $this->model->with($with)->whereDate('fecha', $fecha)->get();
     }
@@ -43,7 +44,7 @@ class AsistenciaRepository implements AsistenciaRepositoryInterface
         return $this->model->with($with)->where('estado', $estado)->get();
     }
 
-    public function findByJugadorRangoFechas(int $jugadorId, \Carbon\Carbon $fechaInicio, \Carbon\Carbon $fechaFin, array $with = []): Collection
+    public function findByJugadorRangoFechas(int $jugadorId, Carbon $fechaInicio, Carbon $fechaFin, array $with = []): Collection
     {
         return $this->model->with($with)
             ->where('jugador_id', $jugadorId)

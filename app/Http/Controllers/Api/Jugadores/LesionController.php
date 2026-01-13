@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Jugadores;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Jugadores\StoreLesionRequest;
+use App\Http\Requests\Jugadores\UpdateLesionRequest;
 use App\Models\Jugador\Lesion;
 use App\Services\Jugadores\Contracts\LesionServiceInterface;
 use App\Traits\ApiResponse;
@@ -39,12 +41,12 @@ class LesionController extends Controller
         }
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreLesionRequest $request): JsonResponse
     {
         $this->authorize('create', Lesion::class);
 
         try {
-            $lesion = $this->lesionService->create($request->all());
+            $lesion = $this->lesionService->create($request->validated());
 
             return $this->successResponse($lesion, 'Lesión creada exitosamente', 201);
         } catch (\Exception $e) {
@@ -52,13 +54,13 @@ class LesionController extends Controller
         }
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(UpdateLesionRequest $request, int $id): JsonResponse
     {
         try {
             $lesion = $this->lesionService->getById($id);
             $this->authorize('update', $lesion);
 
-            $lesion = $this->lesionService->update($id, $request->all());
+            $lesion = $this->lesionService->update($id, $request->validated());
 
             return $this->successResponse($lesion, 'Lesión actualizada exitosamente');
         } catch (\Exception $e) {

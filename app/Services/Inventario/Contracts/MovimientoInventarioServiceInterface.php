@@ -3,6 +3,7 @@
 namespace App\Services\Inventario\Contracts;
 
 use App\Models\Inventario\MovimientoInventario;
+use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -41,12 +42,12 @@ interface MovimientoInventarioServiceInterface
     /**
      * Obtener movimientos por fecha
      */
-    public function getByFecha(\Carbon\Carbon $fecha, array $with = []): Collection;
+    public function getByFecha(Carbon $fecha, array $with = []): Collection;
 
     /**
      * Obtener movimientos por rango de fechas
      */
-    public function getByRangoFechas(\Carbon\Carbon $fechaInicio, \Carbon\Carbon $fechaFin, array $with = []): Collection;
+    public function getByRangoFechas(Carbon $fechaInicio, Carbon $fechaFin, array $with = []): Collection;
 
     /**
      * Crear un nuevo movimiento

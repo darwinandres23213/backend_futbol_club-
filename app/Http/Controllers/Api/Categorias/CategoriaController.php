@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Categorias;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Torneos\StoreCategoriaRequest;
+use App\Http\Requests\Torneos\UpdateCategoriaRequest;
 use App\Services\Categorias\Contracts\CategoriaServiceInterface;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -36,10 +38,10 @@ class CategoriaController extends Controller
         }
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreCategoriaRequest $request): JsonResponse
     {
         try {
-            $categoria = $this->categoriaService->create($request->all());
+            $categoria = $this->categoriaService->create($request->validated());
 
             return $this->successResponse($categoria, 'Categoría creada exitosamente', 201);
         } catch (\Exception $e) {
@@ -47,10 +49,10 @@ class CategoriaController extends Controller
         }
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(UpdateCategoriaRequest $request, int $id): JsonResponse
     {
         try {
-            $categoria = $this->categoriaService->update($id, $request->all());
+            $categoria = $this->categoriaService->update($id, $request->validated());
 
             return $this->successResponse($categoria, 'Categoría actualizada exitosamente');
         } catch (\Exception $e) {

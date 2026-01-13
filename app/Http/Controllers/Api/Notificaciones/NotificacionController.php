@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Notificaciones;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Notificaciones\StoreNotificacionRequest;
+use App\Http\Requests\Notificaciones\UpdateNotificacionRequest;
 use App\Models\Notificacion\Notificacion;
 use App\Services\Notificaciones\Contracts\NotificacionServiceInterface;
 use App\Traits\ApiResponse;
@@ -40,12 +42,12 @@ class NotificacionController extends Controller
         }
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreNotificacionRequest $request): JsonResponse
     {
         $this->authorize('create', Notificacion::class);
 
         try {
-            $notificacion = $this->notificacionService->create($request->all());
+            $notificacion = $this->notificacionService->create($request->validated());
 
             return $this->successResponse($notificacion, 'Notificación creada exitosamente', 201);
         } catch (\Exception $e) {
@@ -53,13 +55,13 @@ class NotificacionController extends Controller
         }
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(UpdateNotificacionRequest $request, int $id): JsonResponse
     {
         try {
             $notificacion = $this->notificacionService->getById($id);
             $this->authorize('update', $notificacion);
 
-            $notificacion = $this->notificacionService->update($id, $request->all());
+            $notificacion = $this->notificacionService->update($id, $request->validated());
 
             return $this->successResponse($notificacion, 'Notificación actualizada exitosamente');
         } catch (\Exception $e) {

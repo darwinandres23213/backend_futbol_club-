@@ -3,6 +3,7 @@
 namespace App\Repositories\Cuotas\Contracts;
 
 use App\Models\Cuota\Cuota;
+use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -36,7 +37,7 @@ interface CuotaRepositoryInterface
     /**
      * Buscar cuota activa por categoría y fecha
      */
-    public function findActivaByCategoria(int $categoriaId, \Carbon\Carbon $fecha, array $with = []): ?Cuota;
+    public function findActivaByCategoria(int $categoriaId, Carbon $fecha, array $with = []): ?Cuota;
 
     /**
      * Crear una nueva cuota

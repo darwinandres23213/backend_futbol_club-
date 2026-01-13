@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Partidos;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Torneos\StoreDetallePartidoRequest;
+use App\Http\Requests\Torneos\UpdateDetallePartidoRequest;
 use App\Models\Partido\DetallePartido;
 use App\Services\Partidos\Contracts\DetallePartidoServiceInterface;
 use App\Traits\ApiResponse;
@@ -39,12 +41,12 @@ class DetallePartidoController extends Controller
         }
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreDetallePartidoRequest $request): JsonResponse
     {
         $this->authorize('create', DetallePartido::class);
 
         try {
-            $detalle = $this->detallePartidoService->create($request->all());
+            $detalle = $this->detallePartidoService->create($request->validated());
 
             return $this->successResponse($detalle, 'Detalle de partido creado exitosamente', 201);
         } catch (\Exception $e) {
@@ -52,13 +54,13 @@ class DetallePartidoController extends Controller
         }
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(UpdateDetallePartidoRequest $request, int $id): JsonResponse
     {
         try {
             $detalle = $this->detallePartidoService->getById($id);
             $this->authorize('update', $detalle);
 
-            $detalle = $this->detallePartidoService->update($id, $request->all());
+            $detalle = $this->detallePartidoService->update($id, $request->validated());
 
             return $this->successResponse($detalle, 'Detalle de partido actualizado exitosamente');
         } catch (\Exception $e) {

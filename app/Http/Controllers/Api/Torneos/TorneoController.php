@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Torneos;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Torneos\StoreTorneoRequest;
+use App\Http\Requests\Torneos\UpdateTorneoRequest;
 use App\Models\Torneo\Torneo;
 use App\Services\Torneos\Contracts\TorneoServiceInterface;
 use App\Traits\ApiResponse;
@@ -46,12 +48,12 @@ class TorneoController extends Controller
         }
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreTorneoRequest $request): JsonResponse
     {
         $this->authorize('create', Torneo::class);
 
         try {
-            $torneo = $this->torneoService->create($request->all());
+            $torneo = $this->torneoService->create($request->validated());
 
             return $this->successResponse($torneo, 'Torneo creado exitosamente', 201);
         } catch (\Exception $e) {
@@ -59,13 +61,13 @@ class TorneoController extends Controller
         }
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(UpdateTorneoRequest $request, int $id): JsonResponse
     {
         try {
             $torneo = $this->torneoService->getById($id);
             $this->authorize('update', $torneo);
 
-            $torneo = $this->torneoService->update($id, $request->all());
+            $torneo = $this->torneoService->update($id, $request->validated());
 
             return $this->successResponse($torneo, 'Torneo actualizado exitosamente');
         } catch (\Exception $e) {

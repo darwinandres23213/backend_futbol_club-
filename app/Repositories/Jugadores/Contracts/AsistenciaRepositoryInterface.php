@@ -3,6 +3,7 @@
 namespace App\Repositories\Jugadores\Contracts;
 
 use App\Models\Jugador\Asistencia;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 
 interface AsistenciaRepositoryInterface
@@ -30,7 +31,7 @@ interface AsistenciaRepositoryInterface
     /**
      * Buscar asistencias por fecha
      */
-    public function findByFecha(\Carbon\Carbon $fecha, array $with = []): Collection;
+    public function findByFecha(Carbon $fecha, array $with = []): Collection;
 
     /**
      * Buscar asistencias por estado
@@ -40,7 +41,7 @@ interface AsistenciaRepositoryInterface
     /**
      * Buscar asistencias por jugador y rango de fechas
      */
-    public function findByJugadorRangoFechas(int $jugadorId, \Carbon\Carbon $fechaInicio, \Carbon\Carbon $fechaFin, array $with = []): Collection;
+    public function findByJugadorRangoFechas(int $jugadorId, Carbon $fechaInicio, Carbon $fechaFin, array $with = []): Collection;
 
     /**
      * Crear una nueva asistencia

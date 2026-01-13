@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Api\Cuotas;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Pagos\StoreCuotaRequest;
+use App\Http\Requests\Pagos\UpdateCuotaRequest;
 use App\Services\Cuotas\Contracts\CuotaServiceInterface;
 use App\Traits\ApiResponse;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Carbon\Carbon;
 
 class CuotaController extends Controller
 {
@@ -43,10 +45,10 @@ class CuotaController extends Controller
         }
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreCuotaRequest $request): JsonResponse
     {
         try {
-            $cuota = $this->cuotaService->create($request->all());
+            $cuota = $this->cuotaService->create($request->validated());
 
             return $this->successResponse($cuota, 'Cuota creada exitosamente', 201);
         } catch (\Exception $e) {
@@ -54,10 +56,10 @@ class CuotaController extends Controller
         }
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(UpdateCuotaRequest $request, int $id): JsonResponse
     {
         try {
-            $cuota = $this->cuotaService->update($id, $request->all());
+            $cuota = $this->cuotaService->update($id, $request->validated());
 
             return $this->successResponse($cuota, 'Cuota actualizada exitosamente');
         } catch (\Exception $e) {

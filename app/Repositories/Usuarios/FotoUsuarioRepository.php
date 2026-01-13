@@ -5,7 +5,6 @@ namespace App\Repositories\Usuarios;
 use App\Models\Usuario\FotoUsuario;
 use App\Repositories\Usuarios\Contracts\FotoUsuarioRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\DB;
 
 class FotoUsuarioRepository implements FotoUsuarioRepositoryInterface
 {

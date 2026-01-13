@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Pagos;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Pagos\StorePagoJugadorRequest;
+use App\Http\Requests\Pagos\UpdatePagoJugadorRequest;
 use App\Models\Pago\PagoJugador;
 use App\Services\Pagos\Contracts\PagoJugadorServiceInterface;
 use App\Traits\ApiResponse;
@@ -46,12 +48,12 @@ class PagoJugadorController extends Controller
         }
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StorePagoJugadorRequest $request): JsonResponse
     {
         $this->authorize('create', PagoJugador::class);
 
         try {
-            $pago = $this->pagoJugadorService->create($request->all());
+            $pago = $this->pagoJugadorService->create($request->validated());
 
             return $this->successResponse($pago, 'Pago creado exitosamente', 201);
         } catch (\Exception $e) {
@@ -59,13 +61,13 @@ class PagoJugadorController extends Controller
         }
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(UpdatePagoJugadorRequest $request, int $id): JsonResponse
     {
         try {
             $pago = $this->pagoJugadorService->getById($id);
             $this->authorize('update', $pago);
 
-            $pago = $this->pagoJugadorService->update($id, $request->all());
+            $pago = $this->pagoJugadorService->update($id, $request->validated());
 
             return $this->successResponse($pago, 'Pago actualizado exitosamente');
         } catch (\Exception $e) {

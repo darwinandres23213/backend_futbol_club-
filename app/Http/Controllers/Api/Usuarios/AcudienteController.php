@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Usuarios;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Usuarios\StoreAcudienteRequest;
+use App\Http\Requests\Usuarios\UpdateAcudienteRequest;
 use App\Services\Usuarios\Contracts\AcudienteServiceInterface;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -44,10 +46,10 @@ class AcudienteController extends Controller
         }
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreAcudienteRequest $request): JsonResponse
     {
         try {
-            $acudiente = $this->acudienteService->create($request->all());
+            $acudiente = $this->acudienteService->create($request->validated());
 
             return $this->successResponse($acudiente, self::MSG_ACUDIENTE_CREADO, 201);
         } catch (\Exception $e) {
@@ -55,10 +57,10 @@ class AcudienteController extends Controller
         }
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(UpdateAcudienteRequest $request, int $id): JsonResponse
     {
         try {
-            $acudiente = $this->acudienteService->update($id, $request->all());
+            $acudiente = $this->acudienteService->update($id, $request->validated());
 
             return $this->successResponse($acudiente, self::MSG_ACUDIENTE_ACTUALIZADO);
         } catch (\Exception $e) {

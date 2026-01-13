@@ -51,23 +51,24 @@ class InventarioItemService implements InventarioItemServiceInterface
 
     public function create(array $data): InventarioItem
     {
-        // Validar que el stock no sea negativo
-        if (isset($data['stock_actual']) && $data['stock_actual'] < 0) {
-            throw new \InvalidArgumentException('El stock no puede ser negativo');
-        }
+        $this->validateNonNegativeStock($data);
 
         return $this->inventarioItemRepository->create($data);
     }
 
     public function update(int $id, array $data): InventarioItem
     {
-        // Validar que el stock no sea negativo
-        if (isset($data['stock_actual']) && $data['stock_actual'] < 0) {
-            throw new \InvalidArgumentException('El stock no puede ser negativo');
-        }
+        $this->validateNonNegativeStock($data);
 
         $this->inventarioItemRepository->update($id, $data);
         return $this->inventarioItemRepository->findOrFail($id);
+    }
+
+    private function validateNonNegativeStock(array $data): void
+    {
+        if (isset($data['stock_actual']) && $data['stock_actual'] < 0) {
+            throw new \InvalidArgumentException('El stock no puede ser negativo');
+        }
     }
 
     public function delete(int $id): bool

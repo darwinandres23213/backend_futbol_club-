@@ -4,6 +4,7 @@ namespace App\Repositories\Partidos;
 
 use App\Models\Partido\Partido;
 use App\Repositories\Partidos\Contracts\PartidoRepositoryInterface;
+use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -39,12 +40,12 @@ class PartidoRepository implements PartidoRepositoryInterface
         return $this->model->with($with)->where('torneo_id', $torneoId)->get();
     }
 
-    public function findByFecha(\Carbon\Carbon $fecha, array $with = []): Collection
+    public function findByFecha(Carbon $fecha, array $with = []): Collection
     {
         return $this->model->with($with)->whereDate('fecha', $fecha)->get();
     }
 
-    public function findByRangoFechas(\Carbon\Carbon $fechaInicio, \Carbon\Carbon $fechaFin, array $with = []): Collection
+    public function findByRangoFechas(Carbon $fechaInicio, Carbon $fechaFin, array $with = []): Collection
     {
         return $this->model->with($with)
             ->whereBetween('fecha', [$fechaInicio, $fechaFin])

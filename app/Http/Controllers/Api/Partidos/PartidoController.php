@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Partidos;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Torneos\StorePartidoRequest;
+use App\Http\Requests\Torneos\UpdatePartidoRequest;
 use App\Models\Partido\Partido;
 use App\Services\Partidos\Contracts\PartidoServiceInterface;
 use App\Traits\ApiResponse;
@@ -47,12 +49,12 @@ class PartidoController extends Controller
         }
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StorePartidoRequest $request): JsonResponse
     {
         $this->authorize('create', Partido::class);
 
         try {
-            $partido = $this->partidoService->create($request->all());
+            $partido = $this->partidoService->create($request->validated());
 
             return $this->successResponse($partido, 'Partido creado exitosamente', 201);
         } catch (\Exception $e) {
@@ -60,13 +62,13 @@ class PartidoController extends Controller
         }
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(UpdatePartidoRequest $request, int $id): JsonResponse
     {
         try {
             $partido = $this->partidoService->getById($id);
             $this->authorize('update', $partido);
 
-            $partido = $this->partidoService->update($id, $request->all());
+            $partido = $this->partidoService->update($id, $request->validated());
 
             return $this->successResponse($partido, 'Partido actualizado exitosamente');
         } catch (\Exception $e) {

@@ -42,21 +42,21 @@ class DetallePartidoService implements DetallePartidoServiceInterface
 
     public function create(array $data): DetallePartido
     {
-        // Validar que los goles no sean negativos
-        if (isset($data['goles_local']) && $data['goles_local'] < 0) {
-            throw new \InvalidArgumentException('Los goles locales no pueden ser negativos');
-        }
-
-        if (isset($data['goles_visitante']) && $data['goles_visitante'] < 0) {
-            throw new \InvalidArgumentException('Los goles visitantes no pueden ser negativos');
-        }
+        $this->validateNonNegativeGoals($data);
 
         return $this->detallePartidoRepository->create($data);
     }
 
     public function update(int $id, array $data): DetallePartido
     {
-        // Validar que los goles no sean negativos
+        $this->validateNonNegativeGoals($data);
+
+        $this->detallePartidoRepository->update($id, $data);
+        return $this->detallePartidoRepository->findOrFail($id);
+    }
+
+    private function validateNonNegativeGoals(array $data): void
+    {
         if (isset($data['goles_local']) && $data['goles_local'] < 0) {
             throw new \InvalidArgumentException('Los goles locales no pueden ser negativos');
         }
@@ -64,9 +64,6 @@ class DetallePartidoService implements DetallePartidoServiceInterface
         if (isset($data['goles_visitante']) && $data['goles_visitante'] < 0) {
             throw new \InvalidArgumentException('Los goles visitantes no pueden ser negativos');
         }
-
-        $this->detallePartidoRepository->update($id, $data);
-        return $this->detallePartidoRepository->findOrFail($id);
     }
 
     public function delete(int $id): bool

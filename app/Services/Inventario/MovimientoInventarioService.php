@@ -53,12 +53,12 @@ class MovimientoInventarioService implements MovimientoInventarioServiceInterfac
         return $this->movimientoInventarioRepository->findByTipo($tipo, $with);
     }
 
-    public function getByFecha(\Carbon\Carbon $fecha, array $with = []): Collection
+    public function getByFecha(Carbon $fecha, array $with = []): Collection
     {
         return $this->movimientoInventarioRepository->findByFecha($fecha, $with);
     }
 
-    public function getByRangoFechas(\Carbon\Carbon $fechaInicio, \Carbon\Carbon $fechaFin, array $with = []): Collection
+    public function getByRangoFechas(Carbon $fechaInicio, Carbon $fechaFin, array $with = []): Collection
     {
         if ($fechaInicio->greaterThan($fechaFin)) {
             throw new \InvalidArgumentException('La fecha de inicio debe ser anterior a la fecha de fin');
@@ -69,10 +69,7 @@ class MovimientoInventarioService implements MovimientoInventarioServiceInterfac
 
     public function create(array $data): MovimientoInventario
     {
-        // Validar que la cantidad no sea negativa
-        if (isset($data['cantidad']) && $data['cantidad'] <= 0) {
-            throw new \InvalidArgumentException('La cantidad debe ser mayor a cero');
-        }
+        $this->validatePositiveQuantity($data);
 
         // Establecer fecha si no está presente
         if (!isset($data['fecha'])) {
@@ -104,13 +101,17 @@ class MovimientoInventarioService implements MovimientoInventarioServiceInterfac
 
     public function update(int $id, array $data): MovimientoInventario
     {
-        // Validar que la cantidad no sea negativa
-        if (isset($data['cantidad']) && $data['cantidad'] <= 0) {
-            throw new \InvalidArgumentException('La cantidad debe ser mayor a cero');
-        }
+        $this->validatePositiveQuantity($data);
 
         $this->movimientoInventarioRepository->update($id, $data);
         return $this->movimientoInventarioRepository->findOrFail($id);
+    }
+
+    private function validatePositiveQuantity(array $data): void
+    {
+        if (isset($data['cantidad']) && $data['cantidad'] <= 0) {
+            throw new \InvalidArgumentException('La cantidad debe ser mayor a cero');
+        }
     }
 
     public function delete(int $id): bool

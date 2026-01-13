@@ -3,6 +3,7 @@
 namespace App\Services\Partidos\Contracts;
 
 use App\Models\Partido\Partido;
+use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -31,12 +32,12 @@ interface PartidoServiceInterface
     /**
      * Obtener partidos por fecha
      */
-    public function getByFecha(\Carbon\Carbon $fecha, array $with = []): Collection;
+    public function getByFecha(Carbon $fecha, array $with = []): Collection;
 
     /**
      * Obtener partidos por rango de fechas
      */
-    public function getByRangoFechas(\Carbon\Carbon $fechaInicio, \Carbon\Carbon $fechaFin, array $with = []): Collection;
+    public function getByRangoFechas(Carbon $fechaInicio, Carbon $fechaFin, array $with = []): Collection;
 
     /**
      * Crear un nuevo partido

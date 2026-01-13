@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Jugadores;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Jugadores\StoreAsistenciaRequest;
+use App\Http\Requests\Jugadores\UpdateAsistenciaRequest;
 use App\Models\Jugador\Asistencia;
 use App\Services\Jugadores\Contracts\AsistenciaServiceInterface;
 use App\Traits\ApiResponse;
@@ -40,12 +42,12 @@ class AsistenciaController extends Controller
         }
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreAsistenciaRequest $request): JsonResponse
     {
         $this->authorize('create', Asistencia::class);
 
         try {
-            $asistencia = $this->asistenciaService->create($request->all());
+            $asistencia = $this->asistenciaService->create($request->validated());
 
             return $this->successResponse($asistencia, 'Asistencia creada exitosamente', 201);
         } catch (\Exception $e) {
@@ -53,13 +55,13 @@ class AsistenciaController extends Controller
         }
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(UpdateAsistenciaRequest $request, int $id): JsonResponse
     {
         try {
             $asistencia = $this->asistenciaService->getById($id);
             $this->authorize('update', $asistencia);
 
-            $asistencia = $this->asistenciaService->update($id, $request->all());
+            $asistencia = $this->asistenciaService->update($id, $request->validated());
 
             return $this->successResponse($asistencia, 'Asistencia actualizada exitosamente');
         } catch (\Exception $e) {

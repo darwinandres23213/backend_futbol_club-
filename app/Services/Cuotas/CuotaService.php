@@ -5,6 +5,7 @@ namespace App\Services\Cuotas;
 use App\Models\Cuota\Cuota;
 use App\Repositories\Cuotas\Contracts\CuotaRepositoryInterface;
 use App\Services\Cuotas\Contracts\CuotaServiceInterface;
+use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -41,7 +42,7 @@ class CuotaService implements CuotaServiceInterface
         return $this->cuotaRepository->findByCategoria($categoriaId, $with);
     }
 
-    public function getActivaByCategoria(int $categoriaId, \Carbon\Carbon $fecha = null, array $with = []): ?Cuota
+    public function getActivaByCategoria(int $categoriaId, Carbon $fecha = null, array $with = []): ?Cuota
     {
         $fecha = $fecha ?? Carbon::now();
         return $this->cuotaRepository->findActivaByCategoria($categoriaId, $fecha, $with);

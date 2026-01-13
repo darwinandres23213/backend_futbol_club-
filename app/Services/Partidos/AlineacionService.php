@@ -42,29 +42,21 @@ class AlineacionService implements AlineacionServiceInterface
 
     public function create(array $data): Alineacion
     {
-        // Validar que los valores no sean negativos
-        if (isset($data['goles']) && $data['goles'] < 0) {
-            throw new \InvalidArgumentException('Los goles no pueden ser negativos');
-        }
-
-        if (isset($data['asistencias']) && $data['asistencias'] < 0) {
-            throw new \InvalidArgumentException('Las asistencias no pueden ser negativas');
-        }
-
-        if (isset($data['tarjetas_amarillas']) && $data['tarjetas_amarillas'] < 0) {
-            throw new \InvalidArgumentException('Las tarjetas amarillas no pueden ser negativas');
-        }
-
-        if (isset($data['tarjetas_rojas']) && $data['tarjetas_rojas'] < 0) {
-            throw new \InvalidArgumentException('Las tarjetas rojas no pueden ser negativas');
-        }
+        $this->validateNonNegativeValues($data);
 
         return $this->alineacionRepository->create($data);
     }
 
     public function update(int $id, array $data): Alineacion
     {
-        // Validar que los valores no sean negativos
+        $this->validateNonNegativeValues($data);
+
+        $this->alineacionRepository->update($id, $data);
+        return $this->alineacionRepository->findOrFail($id);
+    }
+
+    private function validateNonNegativeValues(array $data): void
+    {
         if (isset($data['goles']) && $data['goles'] < 0) {
             throw new \InvalidArgumentException('Los goles no pueden ser negativos');
         }
@@ -80,9 +72,6 @@ class AlineacionService implements AlineacionServiceInterface
         if (isset($data['tarjetas_rojas']) && $data['tarjetas_rojas'] < 0) {
             throw new \InvalidArgumentException('Las tarjetas rojas no pueden ser negativas');
         }
-
-        $this->alineacionRepository->update($id, $data);
-        return $this->alineacionRepository->findOrFail($id);
     }
 
     public function delete(int $id): bool

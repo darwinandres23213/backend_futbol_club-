@@ -30,7 +30,7 @@ class AsistenciaService implements AsistenciaServiceInterface
         return $this->asistenciaRepository->findByJugador($jugadorId, $with);
     }
 
-    public function getByFecha(\Carbon\Carbon $fecha, array $with = []): Collection
+    public function getByFecha(Carbon $fecha, array $with = []): Collection
     {
         return $this->asistenciaRepository->findByFecha($fecha, $with);
     }
@@ -40,7 +40,7 @@ class AsistenciaService implements AsistenciaServiceInterface
         return $this->asistenciaRepository->findByEstado($estado, $with);
     }
 
-    public function getByJugadorRangoFechas(int $jugadorId, \Carbon\Carbon $fechaInicio, \Carbon\Carbon $fechaFin, array $with = []): Collection
+    public function getByJugadorRangoFechas(int $jugadorId, Carbon $fechaInicio, Carbon $fechaFin, array $with = []): Collection
     {
         if ($fechaInicio->greaterThan($fechaFin)) {
             throw new \InvalidArgumentException('La fecha de inicio debe ser anterior a la fecha de fin');

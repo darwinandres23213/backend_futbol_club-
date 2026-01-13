@@ -4,6 +4,7 @@ namespace App\Repositories\Cuotas;
 
 use App\Models\Cuota\Cuota;
 use App\Repositories\Cuotas\Contracts\CuotaRepositoryInterface;
+use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -39,7 +40,7 @@ class CuotaRepository implements CuotaRepositoryInterface
         return $this->model->with($with)->where('categoria_id', $categoriaId)->get();
     }
 
-    public function findActivaByCategoria(int $categoriaId, \Carbon\Carbon $fecha, array $with = []): ?Cuota
+    public function findActivaByCategoria(int $categoriaId, Carbon $fecha, array $with = []): ?Cuota
     {
         // Como ya no hay fechas, devolvemos la última cuota creada de esa categoría
         return $this->model->with($with)
