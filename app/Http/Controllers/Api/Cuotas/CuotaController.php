@@ -20,9 +20,15 @@ class CuotaController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $perPage = $request->get('per_page', 15);
-        $cuotas = $this->cuotaService->getPaginated($perPage);
+        $perPage = $request->get('per_page');
+        
+        // Si no se especifica per_page, devolver todas las cuotas
+        if ($perPage === null) {
+            $cuotas = $this->cuotaService->getAll();
+            return $this->successResponse($cuotas, 'Cuotas obtenidas exitosamente');
+        }
 
+        $cuotas = $this->cuotaService->getPaginated((int) $perPage);
         return $this->successResponse($cuotas, 'Cuotas obtenidas exitosamente');
     }
 

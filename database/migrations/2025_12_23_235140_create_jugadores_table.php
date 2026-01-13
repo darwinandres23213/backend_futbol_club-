@@ -13,7 +13,6 @@ return new class extends Migration
     {
         Schema::create('jugadores', function (Blueprint $table) {
             $table->id();
-            $table->string('nombre_completo');
             $table->date('fecha_nacimiento');
             $table->integer('edad');
             $table->string('posicion');

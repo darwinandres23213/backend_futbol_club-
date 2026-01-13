@@ -15,6 +15,16 @@ class UsuarioController extends Controller
 {
     use ApiResponse;
 
+    private const MSG_USUARIO_NO_ENCONTRADO = 'Usuario no encontrado';
+    private const MSG_USUARIOS_OBTENIDOS = 'Usuarios obtenidos exitosamente';
+    private const MSG_USUARIO_OBTENIDO = 'Usuario obtenido exitosamente';
+    private const MSG_USUARIO_CREADO = 'Usuario creado exitosamente';
+    private const MSG_USUARIO_ACTUALIZADO = 'Usuario actualizado exitosamente';
+    private const MSG_USUARIO_ELIMINADO = 'Usuario eliminado exitosamente';
+    private const ROL_JUGADOR = 'jugador';
+    private const ROL_ENTRENADOR = 'entrenador';
+    private const ROL_ACUDIENTE = 'acudiente';
+
     public function __construct(
         private readonly UsuarioServiceInterface $usuarioService
     ) {
@@ -27,7 +37,7 @@ class UsuarioController extends Controller
         $perPage = $request->get('per_page', 15);
         $usuarios = $this->usuarioService->getPaginated($perPage);
 
-        return $this->successResponse($usuarios, 'Usuarios obtenidos exitosamente');
+        return $this->successResponse($usuarios, self::MSG_USUARIOS_OBTENIDOS);
     }
 
     public function show(int $id): JsonResponse
@@ -36,9 +46,9 @@ class UsuarioController extends Controller
             $usuario = $this->usuarioService->getById($id);
             $this->authorize('view', $usuario);
 
-            return $this->successResponse($usuario, 'Usuario obtenido exitosamente');
+            return $this->successResponse($usuario, self::MSG_USUARIO_OBTENIDO);
         } catch (\Exception $e) {
-            return $this->notFoundResponse('Usuario no encontrado');
+            return $this->notFoundResponse(self::MSG_USUARIO_NO_ENCONTRADO);
         }
     }
 
@@ -48,72 +58,32 @@ class UsuarioController extends Controller
             $validated = $request->validated();
             $rol = $validated['rol'] ?? null;
             
-            // Separar datos del usuario de los datos específicos del rol
-            // fecha_creacion se establece automáticamente en UsuarioService::create()
-            $usuarioData = [
-                'nombre' => $validated['nombre'],
-                'email' => $validated['email'],
-                'telefono' => $validated['telefono'],
-                'password' => $validated['password'],
-                'rol' => $rol,
-                'estado' => $validated['estado'] ?? 'activo',
-                // No incluir fecha_creacion aquí, se establece automáticamente en el servicio
-            ];
-            
-            $roleData = [];
-            
-            // Extraer datos específicos según el rol
-            if ($rol === 'jugador') {
-                $roleData = [
-                    'nombre_completo' => $validated['nombre_completo'] ?? null,
-                    'fecha_nacimiento' => $validated['fecha_nacimiento'] ?? null,
-                    // La edad se calcula automáticamente en el servicio, no se envía desde el frontend
-                    'posicion' => $validated['posicion'] ?? null,
-                    'estado' => $validated['jugador_estado'] ?? 'optimo',
-                    'equipo_id' => $validated['equipo_id'] ?? null,
-                    'acudiente_id' => $validated['acudiente_id'] ?? null,
-                ];
-                // Eliminar campos null
-                $roleData = array_filter($roleData, fn($value) => $value !== null);
-            } elseif ($rol === 'entrenador') {
-                $roleData = [
-                    'licencia' => $validated['licencia'] ?? null,
-                    'años_experiencia' => $validated['años_experiencia'] ?? 0,
-                    'especialidad' => $validated['especialidad'] ?? null,
-                    'certificaciones' => $validated['certificaciones'] ?? null,
-                ];
-                $roleData = array_filter($roleData, fn($value) => $value !== null);
-            } elseif ($rol === 'acudiente') {
-                $roleData = [
-                    'relacion' => $validated['relacion'] ?? null,
-                ];
-                $roleData = array_filter($roleData, fn($value) => $value !== null);
-            }
-            
-            // Obtener foto URL si existe
+            $usuarioData = $this->extractUsuarioData($validated, $rol);
+            $roleData = $this->extractRoleData($validated, $rol);
             $fotoUrl = $validated['foto_url'] ?? null;
             
-            // Usar el método con transacción si hay datos del rol o foto
-            if ((!empty($roleData) || $fotoUrl) && method_exists($this->usuarioService, 'createWithRoleData')) {
-                $usuario = $this->usuarioService->createWithRoleData($usuarioData, $roleData, $fotoUrl);
-            } else {
-                $usuario = $this->usuarioService->create($usuarioData);
-            }
+            $usuario = $this->createUsuario($usuarioData, $roleData, $fotoUrl);
 
-            return $this->successResponse($usuario, 'Usuario creado exitosamente', 201);
+            return $this->successResponse($usuario, self::MSG_USUARIO_CREADO, 201);
         } catch (\Exception $e) {
-            return $this->errorResponse('Error al crear usuario: ' . $e->getMessage(), 500);
+            return $this->handleException($e, 'Error al crear usuario');
         }
     }
 
     public function update(UpdateUsuarioRequest $request, int $id): JsonResponse
     {
         try {
-            $usuario = $this->usuarioService->update($id, $request->validated());
+            $validated = $request->validated();
+            $rol = $validated['rol'] ?? null;
+            
+            $usuarioData = $this->extractUsuarioDataForUpdate($validated);
+            $roleData = $this->extractRoleData($validated, $rol);
+            
+            $usuario = $this->updateUsuario($id, $usuarioData, $roleData);
 
-            return $this->successResponse($usuario, 'Usuario actualizado exitosamente');
+            return $this->successResponse($usuario, self::MSG_USUARIO_ACTUALIZADO);
         } catch (\Exception $e) {
-            return $this->notFoundResponse('Usuario no encontrado');
+            return $this->handleException($e, 'Error al actualizar usuario');
         }
     }
 
@@ -125,10 +95,99 @@ class UsuarioController extends Controller
 
             $this->usuarioService->delete($id);
 
-            return $this->successResponse(null, 'Usuario eliminado exitosamente');
+            return $this->successResponse(null, self::MSG_USUARIO_ELIMINADO);
         } catch (\Exception $e) {
-            return $this->notFoundResponse('Usuario no encontrado');
+            return $this->notFoundResponse(self::MSG_USUARIO_NO_ENCONTRADO);
         }
+    }
+
+    /**
+     * Extraer datos del usuario para creación
+     */
+    private function extractUsuarioData(array $validated, ?string $rol): array
+    {
+        return [
+            'nombre' => $validated['nombre'],
+            'email' => $validated['email'],
+            'telefono' => $validated['telefono'],
+            'password' => $validated['password'],
+            'rol' => $rol,
+            'estado' => $validated['estado'] ?? 'activo',
+        ];
+    }
+
+    /**
+     * Extraer datos del usuario para actualización
+     */
+    private function extractUsuarioDataForUpdate(array $validated): array
+    {
+        $usuarioData = [
+            'nombre' => $validated['nombre'] ?? null,
+            'email' => $validated['email'] ?? null,
+            'telefono' => $validated['telefono'] ?? null,
+            'password' => $validated['password'] ?? null,
+            'rol' => $validated['rol'] ?? null,
+            'estado' => $validated['estado'] ?? null,
+            'fecha_creacion' => $validated['fecha_creacion'] ?? null,
+        ];
+        
+        return array_filter($usuarioData, fn($value) => $value !== null);
+    }
+
+    /**
+     * Extraer datos específicos del rol
+     */
+    private function extractRoleData(array $validated, ?string $rol): array
+    {
+        if ($rol === null) {
+            return [];
+        }
+
+        $roleData = match ($rol) {
+            self::ROL_JUGADOR => [
+                'fecha_nacimiento' => $validated['fecha_nacimiento'] ?? null,
+                'posicion' => $validated['posicion'] ?? null,
+                'estado' => $validated['jugador_estado'] ?? 'optimo',
+                'equipo_id' => $validated['equipo_id'] ?? null,
+                'acudiente_id' => $validated['acudiente_id'] ?? null,
+            ],
+            self::ROL_ENTRENADOR => [
+                'licencia' => $validated['licencia'] ?? null,
+                'años_experiencia' => $validated['años_experiencia'] ?? 0,
+                'especialidad' => $validated['especialidad'] ?? null,
+                'certificaciones' => $validated['certificaciones'] ?? null,
+            ],
+            self::ROL_ACUDIENTE => [
+                'relacion' => $validated['relacion'] ?? null,
+            ],
+            default => [],
+        };
+
+        return array_filter($roleData, fn($value) => $value !== null);
+    }
+
+    /**
+     * Crear usuario con o sin datos de rol
+     */
+    private function createUsuario(array $usuarioData, array $roleData, ?string $fotoUrl): Usuario
+    {
+        if (!empty($roleData) || $fotoUrl) {
+            return $this->usuarioService->createWithRoleData($usuarioData, $roleData, $fotoUrl);
+        }
+        
+        return $this->usuarioService->create($usuarioData);
+    }
+
+    /**
+     * Actualizar usuario con o sin datos de rol
+     */
+    private function updateUsuario(int $id, array $usuarioData, array $roleData): Usuario
+    {
+        if (!empty($roleData)) {
+            return $this->usuarioService->updateWithRoleData($id, $usuarioData, $roleData);
+        }
+        
+        return $this->usuarioService->update($id, $usuarioData);
     }
 }
 

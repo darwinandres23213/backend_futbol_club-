@@ -16,21 +16,29 @@ class EntrenadorService implements EntrenadorServiceInterface
 
     public function getAll(array $with = []): Collection
     {
+        $defaultWith = ['usuario'];
+        $with = array_merge($defaultWith, $with);
         return $this->entrenadorRepository->all($with);
     }
 
     public function getById(int $id, array $with = []): Entrenador
     {
+        $defaultWith = ['usuario'];
+        $with = array_merge($defaultWith, $with);
         return $this->entrenadorRepository->findOrFail($id, $with);
     }
 
     public function getByUsuario(int $usuarioId, array $with = []): ?Entrenador
     {
+        $defaultWith = ['usuario'];
+        $with = array_merge($defaultWith, $with);
         return $this->entrenadorRepository->findByUsuario($usuarioId, $with);
     }
 
     public function getByLicencia(string $licencia, array $with = []): ?Entrenador
     {
+        $defaultWith = ['usuario'];
+        $with = array_merge($defaultWith, $with);
         return $this->entrenadorRepository->findByLicencia($licencia, $with);
     }
 

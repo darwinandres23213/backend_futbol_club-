@@ -15,12 +15,6 @@ class StoreJugadorRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nombre_completo' => [
-                'required',
-                'string',
-                'max:255',
-                'min:2',
-            ],
             'fecha_nacimiento' => [
                 'required',
                 'date',
@@ -65,11 +59,6 @@ class StoreJugadorRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'nombre_completo.required' => 'El campo nombre completo es obligatorio.',
-            'nombre_completo.string' => 'El nombre completo debe ser una cadena de texto.',
-            'nombre_completo.max' => 'El nombre completo no puede tener más de 255 caracteres.',
-            'nombre_completo.min' => 'El nombre completo debe tener al menos 2 caracteres.',
-
             'fecha_nacimiento.required' => 'El campo fecha de nacimiento es obligatorio.',
             'fecha_nacimiento.date' => 'La fecha de nacimiento debe ser una fecha válida.',
             'fecha_nacimiento.before' => 'La fecha de nacimiento debe ser anterior a hoy.',
@@ -105,12 +94,6 @@ class StoreJugadorRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        if ($this->has('nombre_completo')) {
-            $this->merge([
-                'nombre_completo' => trim($this->nombre_completo),
-            ]);
-        }
-
         if ($this->has('posicion')) {
             $this->merge([
                 'posicion' => strtolower(trim($this->posicion)),

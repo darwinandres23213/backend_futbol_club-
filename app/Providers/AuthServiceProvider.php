@@ -10,6 +10,7 @@ use App\Models\Jugador\Asistencia;
 use App\Models\Pago\PagoJugador;
 use App\Models\Jugador\Lesion;
 use App\Models\Partido\Alineacion;
+use App\Models\Partido\EstadisticaPartido;
 use App\Models\Equipo\Equipo;
 use App\Models\Partido\Partido;
 use App\Models\Partido\DetallePartido;
@@ -29,7 +30,7 @@ use App\Policies\JugadorPolicy\EquipoPolicy as JugadorEquipoPolicy;
 use App\Policies\JugadorPolicy\PartidoPolicy;
 use App\Policies\JugadorPolicy\DetallePartidoPolicy;
 use App\Policies\JugadorPolicy\TorneoPolicy;
-use App\Policies\EquipoPolicy\EquipoPolicy;
+use App\Policies\PartidoPolicy\EstadisticaPartidoPolicy;
 use App\Policies\CanchaPolicy\CanchaPolicy;
 use App\Policies\EntrenamientoPolicy\EntrenamientoPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
@@ -50,6 +51,7 @@ class AuthServiceProvider extends ServiceProvider
         PagoJugador::class => PagoJugadorPolicy::class,
         Lesion::class => LesionPolicy::class,
         Alineacion::class => AlineacionPolicy::class,
+        EstadisticaPartido::class => EstadisticaPartidoPolicy::class,
         Equipo::class => JugadorEquipoPolicy::class,
         Partido::class => PartidoPolicy::class,
         DetallePartido::class => DetallePartidoPolicy::class,

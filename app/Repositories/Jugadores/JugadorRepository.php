@@ -75,10 +75,6 @@ class JugadorRepository implements JugadorRepositoryInterface
     {
         $query = $this->model->with($with);
 
-        if (isset($filters['nombre_completo'])) {
-            $query->where('nombre_completo', 'like', '%' . $filters['nombre_completo'] . '%');
-        }
-
         if (isset($filters['estado'])) {
             $query->where('estado', $filters['estado']);
         }

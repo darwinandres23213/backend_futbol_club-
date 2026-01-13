@@ -5,8 +5,9 @@ namespace App\Http\Controllers\Api\Inventario;
 use App\Http\Controllers\Controller;
 use App\Services\Inventario\Contracts\CategoriaInventarioServiceInterface;
 use App\Traits\ApiResponse;
+use App\Http\Requests\Inventario\StoreCategoriaInventarioRequest;
+use App\Http\Requests\Inventario\UpdateCategoriaInventarioRequest;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class CategoriaInventarioController extends Controller
 {
@@ -35,10 +36,10 @@ class CategoriaInventarioController extends Controller
         }
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreCategoriaInventarioRequest $request): JsonResponse
     {
         try {
-            $categoria = $this->categoriaInventarioService->create($request->all());
+            $categoria = $this->categoriaInventarioService->create($request->validated());
 
             return $this->successResponse($categoria, 'Categoría de inventario creada exitosamente', 201);
         } catch (\Exception $e) {
@@ -46,10 +47,10 @@ class CategoriaInventarioController extends Controller
         }
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(UpdateCategoriaInventarioRequest $request, int $id): JsonResponse
     {
         try {
-            $categoria = $this->categoriaInventarioService->update($id, $request->all());
+            $categoria = $this->categoriaInventarioService->update($id, $request->validated());
 
             return $this->successResponse($categoria, 'Categoría de inventario actualizada exitosamente');
         } catch (\Exception $e) {

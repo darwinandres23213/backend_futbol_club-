@@ -15,8 +15,6 @@ return new class extends Migration
             $table->id();
             $table->foreignId('categoria_id')->constrained('categorias')->onDelete('cascade');
             $table->decimal('valor_mensual', 10, 2);
-            $table->date('fecha_inicio');
-            $table->date('fecha_fin');
             $table->timestamps();
         });
     }

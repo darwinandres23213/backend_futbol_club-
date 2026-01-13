@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api\Inventario;
 use App\Http\Controllers\Controller;
 use App\Services\Inventario\Contracts\InventarioItemServiceInterface;
 use App\Traits\ApiResponse;
+use App\Http\Requests\Inventario\StoreInventarioItemRequest;
+use App\Http\Requests\Inventario\UpdateInventarioItemRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -19,9 +21,15 @@ class InventarioItemController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $perPage = $request->get('per_page', 15);
-        $items = $this->inventarioItemService->getPaginated($perPage);
+        $perPage = $request->get('per_page');
+        
+        if ($perPage === null) {
+            // Si no se especifica per_page, devolver todos los items
+            $items = $this->inventarioItemService->getAll(['categoriaInventario']);
+            return $this->successResponse($items, 'Items de inventario obtenidos exitosamente');
+        }
 
+        $items = $this->inventarioItemService->getPaginated((int) $perPage);
         return $this->successResponse($items, 'Items de inventario obtenidos exitosamente');
     }
 
@@ -36,10 +44,10 @@ class InventarioItemController extends Controller
         }
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreInventarioItemRequest $request): JsonResponse
     {
         try {
-            $item = $this->inventarioItemService->create($request->all());
+            $item = $this->inventarioItemService->create($request->validated());
 
             return $this->successResponse($item, 'Item de inventario creado exitosamente', 201);
         } catch (\Exception $e) {
@@ -47,10 +55,10 @@ class InventarioItemController extends Controller
         }
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(UpdateInventarioItemRequest $request, int $id): JsonResponse
     {
         try {
-            $item = $this->inventarioItemService->update($id, $request->all());
+            $item = $this->inventarioItemService->update($id, $request->validated());
 
             return $this->successResponse($item, 'Item de inventario actualizado exitosamente');
         } catch (\Exception $e) {

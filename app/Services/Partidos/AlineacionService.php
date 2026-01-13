@@ -16,16 +16,22 @@ class AlineacionService implements AlineacionServiceInterface
 
     public function getAll(array $with = []): Collection
     {
+        $defaultWith = ['partido', 'jugador'];
+        $with = array_merge($defaultWith, $with);
         return $this->alineacionRepository->all($with);
     }
 
     public function getById(int $id, array $with = []): Alineacion
     {
+        $defaultWith = ['partido', 'jugador'];
+        $with = array_merge($defaultWith, $with);
         return $this->alineacionRepository->findOrFail($id, $with);
     }
 
     public function getByPartido(int $partidoId, array $with = []): Collection
     {
+        $defaultWith = ['partido', 'jugador'];
+        $with = array_merge($defaultWith, $with);
         return $this->alineacionRepository->findByPartido($partidoId, $with);
     }
 

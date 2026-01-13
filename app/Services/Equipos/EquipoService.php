@@ -17,11 +17,15 @@ class EquipoService implements EquipoServiceInterface
 
     public function getAll(array $with = []): Collection
     {
+        $defaultWith = ['categoria', 'entrenador.usuario'];
+        $with = array_merge($defaultWith, $with);
         return $this->equipoRepository->all($with);
     }
 
     public function getPaginated(int $perPage = 15, array $with = []): LengthAwarePaginator
     {
+        $defaultWith = ['categoria', 'entrenador.usuario'];
+        $with = array_merge($defaultWith, $with);
         return $this->equipoRepository->paginate($perPage, $with);
     }
 

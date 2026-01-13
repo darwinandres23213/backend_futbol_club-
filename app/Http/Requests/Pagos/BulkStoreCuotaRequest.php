@@ -31,14 +31,6 @@ class BulkStoreCuotaRequest extends FormRequest
                 'min:0',
                 'max:9999999.99',
             ],
-            'cuotas.*.fecha_inicio' => [
-                'required',
-                'date',
-            ],
-            'cuotas.*.fecha_fin' => [
-                'required',
-                'date',
-            ],
         ];
     }
 
@@ -58,12 +50,6 @@ class BulkStoreCuotaRequest extends FormRequest
             'cuotas.*.valor_mensual.numeric' => 'El valor mensual debe ser un número.',
             'cuotas.*.valor_mensual.min' => 'El valor mensual no puede ser negativo.',
             'cuotas.*.valor_mensual.max' => 'El valor mensual no puede ser mayor a 9999999.99.',
-
-            'cuotas.*.fecha_inicio.required' => 'El campo fecha de inicio es obligatorio para todas las cuotas.',
-            'cuotas.*.fecha_inicio.date' => 'La fecha de inicio debe ser una fecha válida.',
-
-            'cuotas.*.fecha_fin.required' => 'El campo fecha de fin es obligatorio para todas las cuotas.',
-            'cuotas.*.fecha_fin.date' => 'La fecha de fin debe ser una fecha válida.',
         ];
     }
 }

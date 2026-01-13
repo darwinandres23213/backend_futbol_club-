@@ -27,8 +27,10 @@ use App\Repositories\Pagos\PagoJugadorRepository;
 use App\Repositories\Partidos\AlineacionRepository;
 use App\Repositories\Partidos\Contracts\AlineacionRepositoryInterface;
 use App\Repositories\Partidos\Contracts\DetallePartidoRepositoryInterface;
+use App\Repositories\Partidos\Contracts\EstadisticaPartidoRepositoryInterface;
 use App\Repositories\Partidos\Contracts\PartidoRepositoryInterface;
 use App\Repositories\Partidos\DetallePartidoRepository;
+use App\Repositories\Partidos\EstadisticaPartidoRepository;
 use App\Repositories\Partidos\PartidoRepository;
 use App\Repositories\Torneos\Contracts\InscripcionTorneoRepositoryInterface;
 use App\Repositories\Torneos\Contracts\TorneoRepositoryInterface;
@@ -85,6 +87,7 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(PartidoRepositoryInterface::class, PartidoRepository::class);
         $this->app->bind(DetallePartidoRepositoryInterface::class, DetallePartidoRepository::class);
         $this->app->bind(AlineacionRepositoryInterface::class, AlineacionRepository::class);
+        $this->app->bind(EstadisticaPartidoRepositoryInterface::class, EstadisticaPartidoRepository::class);
 
         // Inventario
         $this->app->bind(InventarioItemRepositoryInterface::class, InventarioItemRepository::class);

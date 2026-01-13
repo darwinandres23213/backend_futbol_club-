@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\Torneos\InscripcionTorneoController;
 use App\Http\Controllers\Api\Partidos\PartidoController;
 use App\Http\Controllers\Api\Partidos\AlineacionController;
 use App\Http\Controllers\Api\Partidos\DetallePartidoController;
+use App\Http\Controllers\Api\Partidos\EstadisticaPartidoController;
 use App\Http\Controllers\Api\Pagos\PagoJugadorController;
 use App\Http\Controllers\Api\Inventario\InventarioItemController;
 use App\Http\Controllers\Api\Inventario\CategoriaInventarioController;
@@ -143,6 +144,11 @@ Route::prefix('v1')->middleware(['auth:api', 'admin.directivo'])->group(function
     Route::get('/alineaciones/partido/{partidoId}', [AlineacionController::class, 'byPartido']);
     Route::get('/alineaciones/jugador/{jugadorId}', [AlineacionController::class, 'byJugador']);
 
+    // Estadísticas de Partido
+    Route::apiResource('estadisticas-partido', EstadisticaPartidoController::class);
+    Route::get('/estadisticas-partido/partido/{partidoId}', [EstadisticaPartidoController::class, 'byPartido']);
+    Route::get('/estadisticas-partido/jugador/{jugadorId}', [EstadisticaPartidoController::class, 'byJugador']);
+
     // Equipos
     Route::apiResource('equipos', EquipoController::class);
     Route::get('/equipos/categoria/{categoriaId}', [EquipoController::class, 'byCategoria']);
@@ -231,6 +237,15 @@ Route::prefix('v1')->middleware(['auth:api', 'entrenador'])->group(function () {
     Route::post('/alineaciones', [AlineacionController::class, 'store']);
     Route::put('/alineaciones/{id}', [AlineacionController::class, 'update']);
 
+    // Estadísticas de Partido (de sus partidos)
+    Route::get('/estadisticas-partido', [EstadisticaPartidoController::class, 'index']);
+    Route::get('/estadisticas-partido/{id}', [EstadisticaPartidoController::class, 'show']);
+    Route::post('/estadisticas-partido', [EstadisticaPartidoController::class, 'store']);
+    Route::put('/estadisticas-partido/{id}', [EstadisticaPartidoController::class, 'update']);
+    Route::delete('/estadisticas-partido/{id}', [EstadisticaPartidoController::class, 'destroy']);
+    Route::get('/estadisticas-partido/partido/{partidoId}', [EstadisticaPartidoController::class, 'byPartido']);
+    Route::get('/estadisticas-partido/jugador/{jugadorId}', [EstadisticaPartidoController::class, 'byJugador']);
+
     // Torneos (donde participan sus equipos)
     Route::get('/torneos', [TorneoController::class, 'index']);
     Route::get('/torneos/{id}', [TorneoController::class, 'show']);
@@ -268,6 +283,11 @@ Route::prefix('v1')->middleware(['auth:api', 'jugador'])->group(function () {
     // Partidos (donde participa)
     Route::get('/partidos', [PartidoController::class, 'index']);
     Route::get('/partidos/{id}', [PartidoController::class, 'show']);
+
+    // Estadísticas de Partido (sus estadísticas)
+    Route::get('/estadisticas-partido', [EstadisticaPartidoController::class, 'index']);
+    Route::get('/estadisticas-partido/{id}', [EstadisticaPartidoController::class, 'show']);
+    Route::get('/estadisticas-partido/jugador/{jugadorId}', [EstadisticaPartidoController::class, 'byJugador']);
 
     // Asistencias (sus asistencias)
     Route::get('/asistencias', [AsistenciaController::class, 'index']);
@@ -315,6 +335,11 @@ Route::prefix('v1')->middleware(['auth:api', 'acudiente'])->group(function () {
     // Partidos (de sus hijos)
     Route::get('/partidos', [PartidoController::class, 'index']);
     Route::get('/partidos/{id}', [PartidoController::class, 'show']);
+
+    // Estadísticas de Partido (de sus hijos)
+    Route::get('/estadisticas-partido', [EstadisticaPartidoController::class, 'index']);
+    Route::get('/estadisticas-partido/{id}', [EstadisticaPartidoController::class, 'show']);
+    Route::get('/estadisticas-partido/jugador/{jugadorId}', [EstadisticaPartidoController::class, 'byJugador']);
 
     // Asistencias (de sus hijos)
     Route::get('/asistencias', [AsistenciaController::class, 'index']);

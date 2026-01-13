@@ -38,5 +38,32 @@ class EquipoPolicy
             ->whereIn('jugadores.id', $jugadorIds)
             ->exists();
     }
+
+    /**
+     * Determinar si el usuario puede crear equipos.
+     */
+    public function create(Usuario $user): bool
+    {
+        // Solo administradores y directivos pueden crear equipos
+        return in_array($user->rol, ['administrador', 'directivo']);
+    }
+
+    /**
+     * Determinar si el usuario puede actualizar el equipo.
+     */
+    public function update(Usuario $user, Equipo $equipo): bool
+    {
+        // Solo administradores y directivos pueden actualizar equipos
+        return in_array($user->rol, ['administrador', 'directivo']);
+    }
+
+    /**
+     * Determinar si el usuario puede eliminar el equipo.
+     */
+    public function delete(Usuario $user, Equipo $equipo): bool
+    {
+        // Solo administradores pueden eliminar equipos
+        return $user->rol === 'administrador';
+    }
 }
 

@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api\Inventario;
 use App\Http\Controllers\Controller;
 use App\Services\Inventario\Contracts\MovimientoInventarioServiceInterface;
 use App\Traits\ApiResponse;
+use App\Http\Requests\Inventario\StoreMovimientoInventarioRequest;
+use App\Http\Requests\Inventario\UpdateMovimientoInventarioRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
@@ -20,9 +22,15 @@ class MovimientoInventarioController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $perPage = $request->get('per_page', 15);
-        $movimientos = $this->movimientoInventarioService->getPaginated($perPage);
+        $perPage = $request->get('per_page');
+        
+        if ($perPage === null) {
+            // Si no se especifica per_page, devolver todos los movimientos
+            $movimientos = $this->movimientoInventarioService->getAll(['item', 'usuario']);
+            return $this->successResponse($movimientos, 'Movimientos de inventario obtenidos exitosamente');
+        }
 
+        $movimientos = $this->movimientoInventarioService->getPaginated((int) $perPage);
         return $this->successResponse($movimientos, 'Movimientos de inventario obtenidos exitosamente');
     }
 
@@ -37,10 +45,10 @@ class MovimientoInventarioController extends Controller
         }
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreMovimientoInventarioRequest $request): JsonResponse
     {
         try {
-            $movimiento = $this->movimientoInventarioService->create($request->all());
+            $movimiento = $this->movimientoInventarioService->create($request->validated());
 
             return $this->successResponse($movimiento, 'Movimiento de inventario creado exitosamente', 201);
         } catch (\Exception $e) {
@@ -48,10 +56,10 @@ class MovimientoInventarioController extends Controller
         }
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(UpdateMovimientoInventarioRequest $request, int $id): JsonResponse
     {
         try {
-            $movimiento = $this->movimientoInventarioService->update($id, $request->all());
+            $movimiento = $this->movimientoInventarioService->update($id, $request->validated());
 
             return $this->successResponse($movimiento, 'Movimiento de inventario actualizado exitosamente');
         } catch (\Exception $e) {

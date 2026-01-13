@@ -23,9 +23,15 @@ class PartidoController extends Controller
     {
         $this->authorize('viewAny', Partido::class);
 
-        $perPage = $request->get('per_page', 15);
-        $partidos = $this->partidoService->getPaginated($perPage);
+        $perPage = $request->get('per_page');
+        
+        // Si no se especifica per_page, devolver todos los partidos
+        if ($perPage === null) {
+            $partidos = $this->partidoService->getAll();
+            return $this->successResponse($partidos, 'Partidos obtenidos exitosamente');
+        }
 
+        $partidos = $this->partidoService->getPaginated((int) $perPage);
         return $this->successResponse($partidos, 'Partidos obtenidos exitosamente');
     }
 

@@ -17,11 +17,15 @@ class InventarioItemService implements InventarioItemServiceInterface
 
     public function getAll(array $with = []): Collection
     {
+        $defaultWith = ['categoriaInventario'];
+        $with = array_merge($defaultWith, $with);
         return $this->inventarioItemRepository->all($with);
     }
 
     public function getPaginated(int $perPage = 15, array $with = []): LengthAwarePaginator
     {
+        $defaultWith = ['categoriaInventario'];
+        $with = array_merge($defaultWith, $with);
         return $this->inventarioItemRepository->paginate($perPage, $with);
     }
 

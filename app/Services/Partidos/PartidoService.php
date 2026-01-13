@@ -18,16 +18,22 @@ class PartidoService implements PartidoServiceInterface
 
     public function getAll(array $with = []): Collection
     {
+        $defaultWith = ['torneo', 'detallePartidos.equipo', 'alineaciones.jugador'];
+        $with = array_merge($defaultWith, $with);
         return $this->partidoRepository->all($with);
     }
 
     public function getPaginated(int $perPage = 15, array $with = []): LengthAwarePaginator
     {
+        $defaultWith = ['torneo', 'detallePartidos.equipo', 'alineaciones.jugador'];
+        $with = array_merge($defaultWith, $with);
         return $this->partidoRepository->paginate($perPage, $with);
     }
 
     public function getById(int $id, array $with = []): Partido
     {
+        $defaultWith = ['torneo', 'detallePartidos.equipo', 'alineaciones.jugador'];
+        $with = array_merge($defaultWith, $with);
         return $this->partidoRepository->findOrFail($id, $with);
     }
 

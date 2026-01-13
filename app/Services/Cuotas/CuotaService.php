@@ -7,7 +7,6 @@ use App\Repositories\Cuotas\Contracts\CuotaRepositoryInterface;
 use App\Services\Cuotas\Contracts\CuotaServiceInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
-use Carbon\Carbon;
 
 class CuotaService implements CuotaServiceInterface
 {
@@ -18,16 +17,22 @@ class CuotaService implements CuotaServiceInterface
 
     public function getAll(array $with = []): Collection
     {
+        $defaultWith = ['categoria'];
+        $with = array_merge($defaultWith, $with);
         return $this->cuotaRepository->all($with);
     }
 
     public function getPaginated(int $perPage = 15, array $with = []): LengthAwarePaginator
     {
+        $defaultWith = ['categoria'];
+        $with = array_merge($defaultWith, $with);
         return $this->cuotaRepository->paginate($perPage, $with);
     }
 
     public function getById(int $id, array $with = []): Cuota
     {
+        $defaultWith = ['categoria'];
+        $with = array_merge($defaultWith, $with);
         return $this->cuotaRepository->findOrFail($id, $with);
     }
 
@@ -44,31 +49,11 @@ class CuotaService implements CuotaServiceInterface
 
     public function create(array $data): Cuota
     {
-        // Validar que fecha_inicio sea anterior a fecha_fin
-        if (isset($data['fecha_inicio']) && isset($data['fecha_fin'])) {
-            $fechaInicio = Carbon::parse($data['fecha_inicio']);
-            $fechaFin = Carbon::parse($data['fecha_fin']);
-
-            if ($fechaInicio->greaterThanOrEqualTo($fechaFin)) {
-                throw new \InvalidArgumentException('La fecha de inicio debe ser anterior a la fecha de fin');
-            }
-        }
-
         return $this->cuotaRepository->create($data);
     }
 
     public function update(int $id, array $data): Cuota
     {
-        // Validar que fecha_inicio sea anterior a fecha_fin
-        if (isset($data['fecha_inicio']) && isset($data['fecha_fin'])) {
-            $fechaInicio = Carbon::parse($data['fecha_inicio']);
-            $fechaFin = Carbon::parse($data['fecha_fin']);
-
-            if ($fechaInicio->greaterThanOrEqualTo($fechaFin)) {
-                throw new \InvalidArgumentException('La fecha de inicio debe ser anterior a la fecha de fin');
-            }
-        }
-
         $this->cuotaRepository->update($id, $data);
         return $this->cuotaRepository->findOrFail($id);
     }

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use App\Models\Torneo\Torneo;
+use App\Models\Partido\EstadisticaPartido;
 
 class Partido extends Model
 {
@@ -41,6 +42,11 @@ class Partido extends Model
     public function alineaciones(): HasMany
     {
         return $this->hasMany(Alineacion::class, 'partido_id');
+    }
+
+    public function estadisticasPartido(): HasMany
+    {
+        return $this->hasMany(EstadisticaPartido::class, 'partido_id');
     }
 }
 

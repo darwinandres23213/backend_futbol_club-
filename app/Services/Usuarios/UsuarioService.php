@@ -37,6 +37,8 @@ class UsuarioService implements UsuarioServiceInterface
 
     public function getById(int $id, array $with = []): Usuario
     {
+        $defaultWith = ['entrenador', 'jugador', 'acudiente'];
+        $with = array_merge($defaultWith, $with);
         return $this->usuarioRepository->findOrFail($id, $with);
     }
 
@@ -73,7 +75,7 @@ class UsuarioService implements UsuarioServiceInterface
 
     /**
      * Crear usuario completo con su registro específico según el rol y foto (con transacción)
-     * Si falla cualquier parte, se hace rollback de todo
+     * Si falla cualquier parte, se hace rollback de la transacción completa
      */
     public function createWithRoleData(array $usuarioData, array $roleData = [], ?string $fotoUrl = null): Usuario
     {
@@ -81,35 +83,38 @@ class UsuarioService implements UsuarioServiceInterface
             // Crear el usuario
             $usuario = $this->create($usuarioData);
             
-            try {
                 // Crear registro específico según el rol
-                if ($usuario->rol === 'jugador' && !empty($roleData)) {
-                    $roleData['usuario_id'] = $usuario->id;
-                    $this->jugadorService->create($roleData);
-                } elseif ($usuario->rol === 'entrenador' && !empty($roleData)) {
-                    $roleData['usuario_id'] = $usuario->id;
-                    $this->entrenadorService->create($roleData);
-                } elseif ($usuario->rol === 'acudiente' && !empty($roleData)) {
-                    $roleData['usuario_id'] = $usuario->id;
-                    $this->acudienteService->create($roleData);
-                }
+            $this->createRoleSpecificData($usuario, $roleData);
                 
                 // Crear foto si existe
                 if ($fotoUrl) {
                     $this->fotoUsuarioService->create([
                         'usuario_id' => $usuario->id,
                         'url_foto' => $fotoUrl,
-                        // fecha_subida se establece automáticamente en el servicio
                     ]);
-                }
-            } catch (\Exception $e) {
-                // Si falla la creación del registro específico o la foto, la transacción hará rollback automáticamente
-                // Lanzar excepción para que el controlador maneje el error y el frontend pueda eliminar el archivo
-                throw $e;
             }
             
             return $usuario;
         });
+    }
+
+    /**
+     * Crear registro específico según el rol del usuario
+     */
+    private function createRoleSpecificData(Usuario $usuario, array $roleData): void
+    {
+        if (empty($roleData)) {
+            return;
+        }
+
+        $roleData['usuario_id'] = $usuario->id;
+
+        match ($usuario->rol) {
+            'jugador' => $this->jugadorService->create($roleData),
+            'entrenador' => $this->entrenadorService->create($roleData),
+            'acudiente' => $this->acudienteService->create($roleData),
+            default => null,
+        };
     }
 
     public function update(int $id, array $data): Usuario
@@ -125,6 +130,114 @@ class UsuarioService implements UsuarioServiceInterface
         return $this->usuarioRepository->findOrFail($id);
     }
 
+    /**
+     * Actualizar usuario completo con su registro específico según el rol (con transacción)
+     */
+    public function updateWithRoleData(int $id, array $usuarioData, array $roleData = []): Usuario
+    {
+        return DB::transaction(function () use ($id, $usuarioData, $roleData) {
+            // Obtener el usuario actual antes de actualizar para conocer su rol actual
+            $usuarioActual = $this->getById($id);
+            $rolActual = $usuarioActual->rol;
+            $rolNuevo = $usuarioData['rol'] ?? $rolActual;
+            
+            // Actualizar el usuario
+            $usuario = $this->update($id, $usuarioData);
+            
+            // Si cambió el rol, eliminar registros del rol anterior
+            if ($rolActual !== $rolNuevo) {
+                $this->deleteRoleSpecificData($usuarioActual);
+            }
+            
+            // Actualizar o crear registro específico según el rol nuevo
+            if (!empty($roleData)) {
+                $this->updateOrCreateRoleSpecificData($usuario, $rolNuevo, $roleData);
+            }
+            
+            // Recargar usuario con relaciones
+            return $this->getById($id);
+        });
+    }
+
+    /**
+     * Eliminar registro específico del rol anterior
+     */
+    private function deleteRoleSpecificData(Usuario $usuario): void
+    {
+        match ($usuario->rol) {
+            'jugador' => $usuario->jugador?->id ? $this->jugadorService->delete($usuario->jugador->id) : null,
+            'entrenador' => $usuario->entrenador?->id ? $this->entrenadorService->delete($usuario->entrenador->id) : null,
+            'acudiente' => $usuario->acudiente?->id ? $this->acudienteService->delete($usuario->acudiente->id) : null,
+            default => null,
+        };
+    }
+
+    /**
+     * Actualizar o crear registro específico según el rol
+     */
+    private function updateOrCreateRoleSpecificData(Usuario $usuario, string $rol, array $roleData): void
+    {
+        match ($rol) {
+            'jugador' => $this->updateOrCreateJugador($usuario, $roleData),
+            'entrenador' => $this->updateOrCreateEntrenador($usuario, $roleData),
+            'acudiente' => $this->updateOrCreateAcudiente($usuario, $roleData),
+            default => null,
+        };
+    }
+
+    /**
+     * Actualizar o crear jugador
+     */
+    private function updateOrCreateJugador(Usuario $usuario, array $roleData): void
+    {
+        $jugador = $usuario->jugador;
+        
+        if ($jugador) {
+            $jugadorData = $roleData;
+            $jugadorData['estado'] = $roleData['jugador_estado'] ?? $jugador->estado;
+            unset($jugadorData['jugador_estado']);
+            $this->jugadorService->update($jugador->id, $jugadorData);
+        } else {
+            $jugadorData = $roleData;
+            $jugadorData['usuario_id'] = $usuario->id;
+            $jugadorData['estado'] = $roleData['jugador_estado'] ?? 'optimo';
+            unset($jugadorData['jugador_estado']);
+            $this->jugadorService->create($jugadorData);
+        }
+    }
+
+    /**
+     * Actualizar o crear entrenador
+     */
+    private function updateOrCreateEntrenador(Usuario $usuario, array $roleData): void
+    {
+        $entrenador = $usuario->entrenador;
+        
+        if ($entrenador) {
+            $this->entrenadorService->update($entrenador->id, $roleData);
+        } else {
+            $entrenadorData = $roleData;
+            $entrenadorData['usuario_id'] = $usuario->id;
+            $this->entrenadorService->create($entrenadorData);
+        }
+    }
+
+    /**
+     * Actualizar o crear acudiente
+     */
+    private function updateOrCreateAcudiente(Usuario $usuario, array $roleData): void
+    {
+        $acudiente = $usuario->acudiente;
+        
+        if ($acudiente) {
+            $this->acudienteService->update($acudiente->id, $roleData);
+        } else {
+            $acudienteData = $roleData;
+            $acudienteData['usuario_id'] = $usuario->id;
+            $this->acudienteService->create($acudienteData);
+        }
+    }
+
     public function delete(int $id): bool
     {
         return $this->usuarioRepository->delete($id);
@@ -135,4 +248,3 @@ class UsuarioService implements UsuarioServiceInterface
         return $this->usuarioRepository->search($filters, $with);
     }
 }
-

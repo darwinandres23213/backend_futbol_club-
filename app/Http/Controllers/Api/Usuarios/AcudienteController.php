@@ -12,6 +12,15 @@ class AcudienteController extends Controller
 {
     use ApiResponse;
 
+    private const MSG_ACUDIENTE_NO_ENCONTRADO = 'Acudiente no encontrado';
+    private const MSG_ACUDIENTE_NO_ENCONTRADO_USUARIO = 'Acudiente no encontrado para el usuario';
+    private const MSG_ACUDIENTES_OBTENIDOS = 'Acudientes obtenidos exitosamente';
+    private const MSG_ACUDIENTE_OBTENIDO = 'Acudiente obtenido exitosamente';
+    private const MSG_ACUDIENTE_CREADO = 'Acudiente creado exitosamente';
+    private const MSG_ACUDIENTE_ACTUALIZADO = 'Acudiente actualizado exitosamente';
+    private const MSG_ACUDIENTE_ELIMINADO = 'Acudiente eliminado exitosamente';
+    private const MSG_ERROR_CREAR_ACUDIENTE = 'Error al crear acudiente: ';
+
     public function __construct(
         private readonly AcudienteServiceInterface $acudienteService
     ) {
@@ -21,7 +30,7 @@ class AcudienteController extends Controller
     {
         $acudientes = $this->acudienteService->getAll(['usuario']);
 
-        return $this->successResponse($acudientes, 'Acudientes obtenidos exitosamente');
+        return $this->successResponse($acudientes, self::MSG_ACUDIENTES_OBTENIDOS);
     }
 
     public function show(int $id): JsonResponse
@@ -29,9 +38,9 @@ class AcudienteController extends Controller
         try {
             $acudiente = $this->acudienteService->getById($id, ['usuario']);
 
-            return $this->successResponse($acudiente, 'Acudiente obtenido exitosamente');
+            return $this->successResponse($acudiente, self::MSG_ACUDIENTE_OBTENIDO);
         } catch (\Exception $e) {
-            return $this->notFoundResponse('Acudiente no encontrado');
+            return $this->notFoundResponse(self::MSG_ACUDIENTE_NO_ENCONTRADO);
         }
     }
 
@@ -40,9 +49,9 @@ class AcudienteController extends Controller
         try {
             $acudiente = $this->acudienteService->create($request->all());
 
-            return $this->successResponse($acudiente, 'Acudiente creado exitosamente', 201);
+            return $this->successResponse($acudiente, self::MSG_ACUDIENTE_CREADO, 201);
         } catch (\Exception $e) {
-            return $this->errorResponse('Error al crear acudiente: ' . $e->getMessage(), 500);
+            return $this->errorResponse(self::MSG_ERROR_CREAR_ACUDIENTE . $e->getMessage(), 500);
         }
     }
 
@@ -51,9 +60,9 @@ class AcudienteController extends Controller
         try {
             $acudiente = $this->acudienteService->update($id, $request->all());
 
-            return $this->successResponse($acudiente, 'Acudiente actualizado exitosamente');
+            return $this->successResponse($acudiente, self::MSG_ACUDIENTE_ACTUALIZADO);
         } catch (\Exception $e) {
-            return $this->notFoundResponse('Acudiente no encontrado');
+            return $this->notFoundResponse(self::MSG_ACUDIENTE_NO_ENCONTRADO);
         }
     }
 
@@ -62,9 +71,9 @@ class AcudienteController extends Controller
         try {
             $this->acudienteService->delete($id);
 
-            return $this->successResponse(null, 'Acudiente eliminado exitosamente');
+            return $this->successResponse(null, self::MSG_ACUDIENTE_ELIMINADO);
         } catch (\Exception $e) {
-            return $this->notFoundResponse('Acudiente no encontrado');
+            return $this->notFoundResponse(self::MSG_ACUDIENTE_NO_ENCONTRADO);
         }
     }
 
@@ -73,10 +82,10 @@ class AcudienteController extends Controller
         $acudiente = $this->acudienteService->getByUsuario($usuarioId);
 
         if (!$acudiente) {
-            return $this->notFoundResponse('Acudiente no encontrado para el usuario');
+            return $this->notFoundResponse(self::MSG_ACUDIENTE_NO_ENCONTRADO_USUARIO);
         }
 
-        return $this->successResponse($acudiente, 'Acudiente obtenido exitosamente');
+        return $this->successResponse($acudiente, self::MSG_ACUDIENTE_OBTENIDO);
     }
 }
 

@@ -16,16 +16,22 @@ class DetallePartidoService implements DetallePartidoServiceInterface
 
     public function getAll(array $with = []): Collection
     {
+        $defaultWith = ['partido', 'equipo'];
+        $with = array_merge($defaultWith, $with);
         return $this->detallePartidoRepository->all($with);
     }
 
     public function getById(int $id, array $with = []): DetallePartido
     {
+        $defaultWith = ['partido', 'equipo'];
+        $with = array_merge($defaultWith, $with);
         return $this->detallePartidoRepository->findOrFail($id, $with);
     }
 
     public function getByPartido(int $partidoId, array $with = []): Collection
     {
+        $defaultWith = ['partido', 'equipo'];
+        $with = array_merge($defaultWith, $with);
         return $this->detallePartidoRepository->findByPartido($partidoId, $with);
     }
 

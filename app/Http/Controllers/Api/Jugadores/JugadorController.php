@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Jugador\Jugador;
 use App\Services\Jugadores\Contracts\JugadorServiceInterface;
 use App\Traits\ApiResponse;
+use App\Http\Requests\Jugadores\StoreJugadorRequest;
+use App\Http\Requests\Jugadores\UpdateJugadorRequest;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -13,6 +15,16 @@ use Illuminate\Http\Request;
 class JugadorController extends Controller
 {
     use ApiResponse;
+
+    private const MSG_JUGADOR_NO_ENCONTRADO = 'Jugador no encontrado';
+    private const MSG_JUGADORES_OBTENIDOS = 'Jugadores obtenidos exitosamente';
+    private const MSG_JUGADOR_OBTENIDO = 'Jugador obtenido exitosamente';
+    private const MSG_JUGADOR_CREADO = 'Jugador creado exitosamente';
+    private const MSG_JUGADOR_ACTUALIZADO = 'Jugador actualizado exitosamente';
+    private const MSG_JUGADOR_ELIMINADO = 'Jugador eliminado exitosamente';
+    private const MSG_JUGADORES_EQUIPO = 'Jugadores del equipo obtenidos exitosamente';
+    private const MSG_JUGADORES_ACUDIENTE = 'Jugadores del acudiente obtenidos exitosamente';
+    private const MSG_ERROR_CREAR_JUGADOR = 'Error al crear jugador: ';
 
     public function __construct(
         private readonly JugadorServiceInterface $jugadorService
@@ -24,56 +36,63 @@ class JugadorController extends Controller
         $this->authorize('viewAny', Jugador::class);
 
         $user = $request->user();
-        $perPage = $request->get('per_page', 15);
+        $perPage = $request->get('per_page');
+
+        // Si no se especifica per_page, devolver todos los jugadores
+        if ($perPage === null) {
+            $jugadores = match ($user->rol) {
+                'administrador', 'directivo' => $this->jugadorService->getAll(),
+                'entrenador' => $this->getJugadoresDeEntrenador($user),
+                'acudiente' => $this->getJugadoresDeAcudiente($user),
+                default => collect([]),
+            };
+            return $this->successResponse($jugadores, self::MSG_JUGADORES_OBTENIDOS);
+        }
 
         $jugadores = match ($user->rol) {
-            'administrador', 'directivo' => $this->jugadorService->getPaginated($perPage),
-            'entrenador' => $this->getJugadoresDeEntrenador($user, $perPage),
-            'acudiente' => $this->getJugadoresDeAcudiente($user, $perPage),
+            'administrador', 'directivo' => $this->jugadorService->getPaginated((int) $perPage),
+            'entrenador' => $this->getJugadoresDeEntrenador($user, (int) $perPage),
+            'acudiente' => $this->getJugadoresDeAcudiente($user, (int) $perPage),
             default => collect([]),
         };
 
-        return $this->successResponse($jugadores, 'Jugadores obtenidos exitosamente');
+        return $this->successResponse($jugadores, self::MSG_JUGADORES_OBTENIDOS);
     }
 
     /**
      * Obtener jugadores de los equipos del entrenador
      */
-    private function getJugadoresDeEntrenador($user, int $perPage)
+    private function getJugadoresDeEntrenador($user, ?int $perPage = null)
     {
         $entrenador = $user->entrenador()->first();
         
         if (!$entrenador) {
-            return collect([]);
-        }
-
+            $jugadores = collect([]);
+        } else {
         $equipoIds = $entrenador->equipos()->pluck('id')->toArray();
         
         if (empty($equipoIds)) {
-            return collect([]);
-        }
-
+                $jugadores = collect([]);
+            } else {
         // Obtener todos los jugadores de los equipos del entrenador
-        $jugadores = Jugador::whereIn('equipo_id', $equipoIds)->get();
+        $jugadores = Jugador::with(['usuario', 'equipo', 'acudiente'])
+            ->whereIn('equipo_id', $equipoIds)
+            ->get();
         
-        // Paginar manualmente
-        $currentPage = request()->get('page', 1);
-        $items = $jugadores->forPage($currentPage, $perPage);
-        $total = $jugadores->count();
-
-        return new LengthAwarePaginator(
-            $items,
-            $total,
-            $perPage,
-            $currentPage,
-            ['path' => request()->url(), 'query' => request()->query()]
-        );
+        // Agregar estadísticas
+        $jugadores = $jugadores->map(function ($jugador) {
+            return $this->jugadorService->getById($jugador->id);
+        });
+            }
+        }
+        
+        return $perPage === null ? $jugadores : $this->paginateCollection($jugadores, $perPage);
     }
 
     /**
      * Obtener jugadores (hijos) del acudiente
      */
-    private function getJugadoresDeAcudiente($user, int $perPage)
+    private function getJugadoresDeAcudiente($user, ?int $perPage = null)
     {
         $acudiente = $user->acudiente()->first();
         
@@ -83,10 +102,21 @@ class JugadorController extends Controller
 
         $jugadores = $this->jugadorService->getByAcudiente($acudiente->id);
         
-        // Paginar manualmente
-        $currentPage = request()->get('page', 1);
-        $items = $jugadores->forPage($currentPage, $perPage);
-        $total = $jugadores->count();
+        if ($perPage === null) {
+            return $jugadores;
+        }
+        
+        return $this->paginateCollection($jugadores, $perPage);
+    }
+
+    /**
+     * Paginar una colección manualmente
+     */
+    private function paginateCollection($collection, int $perPage): LengthAwarePaginator
+    {
+        $currentPage = max(1, (int) request()->get('page', 1));
+        $items = $collection->forPage($currentPage, $perPage);
+        $total = $collection->count();
 
         return new LengthAwarePaginator(
             $items,
@@ -103,36 +133,36 @@ class JugadorController extends Controller
             $jugador = $this->jugadorService->getById($id);
             $this->authorize('view', $jugador);
 
-            return $this->successResponse($jugador, 'Jugador obtenido exitosamente');
+            return $this->successResponse($jugador, self::MSG_JUGADOR_OBTENIDO);
         } catch (\Exception $e) {
-            return $this->notFoundResponse('Jugador no encontrado');
+            return $this->notFoundResponse(self::MSG_JUGADOR_NO_ENCONTRADO);
         }
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreJugadorRequest $request): JsonResponse
     {
         $this->authorize('create', Jugador::class);
 
         try {
-            $jugador = $this->jugadorService->create($request->all());
+            $jugador = $this->jugadorService->create($request->validated());
 
-            return $this->successResponse($jugador, 'Jugador creado exitosamente', 201);
+            return $this->successResponse($jugador, self::MSG_JUGADOR_CREADO, 201);
         } catch (\Exception $e) {
-            return $this->errorResponse('Error al crear jugador: ' . $e->getMessage(), 500);
+            return $this->errorResponse(self::MSG_ERROR_CREAR_JUGADOR . $e->getMessage(), 500);
         }
     }
 
-    public function update(Request $request, int $id): JsonResponse
+    public function update(UpdateJugadorRequest $request, int $id): JsonResponse
     {
         try {
             $jugador = $this->jugadorService->getById($id);
             $this->authorize('update', $jugador);
 
-            $jugador = $this->jugadorService->update($id, $request->all());
+            $jugador = $this->jugadorService->update($id, $request->validated());
 
-            return $this->successResponse($jugador, 'Jugador actualizado exitosamente');
+            return $this->successResponse($jugador, self::MSG_JUGADOR_ACTUALIZADO);
         } catch (\Exception $e) {
-            return $this->notFoundResponse('Jugador no encontrado');
+            return $this->notFoundResponse(self::MSG_JUGADOR_NO_ENCONTRADO);
         }
     }
 
@@ -144,9 +174,9 @@ class JugadorController extends Controller
 
             $this->jugadorService->delete($id);
 
-            return $this->successResponse(null, 'Jugador eliminado exitosamente');
+            return $this->successResponse(null, self::MSG_JUGADOR_ELIMINADO);
         } catch (\Exception $e) {
-            return $this->notFoundResponse('Jugador no encontrado');
+            return $this->notFoundResponse(self::MSG_JUGADOR_NO_ENCONTRADO);
         }
     }
 
@@ -156,7 +186,7 @@ class JugadorController extends Controller
 
         $jugadores = $this->jugadorService->getByEquipo($equipoId);
 
-        return $this->successResponse($jugadores, 'Jugadores del equipo obtenidos exitosamente');
+        return $this->successResponse($jugadores, self::MSG_JUGADORES_EQUIPO);
     }
 
     public function byAcudiente(int $acudienteId): JsonResponse
@@ -165,7 +195,7 @@ class JugadorController extends Controller
 
         $jugadores = $this->jugadorService->getByAcudiente($acudienteId);
 
-        return $this->successResponse($jugadores, 'Jugadores del acudiente obtenidos exitosamente');
+        return $this->successResponse($jugadores, self::MSG_JUGADORES_ACUDIENTE);
     }
 }
 

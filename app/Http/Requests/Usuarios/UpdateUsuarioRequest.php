@@ -86,6 +86,65 @@ class UpdateUsuarioRequest extends FormRequest
                 'date',
                 'before_or_equal:today',
             ],
+            // Campos para jugador
+            'fecha_nacimiento' => [
+                'sometimes',
+                'date',
+                'before_or_equal:today',
+            ],
+            'posicion' => [
+                'sometimes',
+                'string',
+                'max:50',
+                Rule::in(['portero', 'defensor', 'mediocampista', 'delantero']),
+            ],
+            'jugador_estado' => [
+                'sometimes',
+                'string',
+                Rule::in(['optimo', 'lesionado', 'limitado']),
+            ],
+            'equipo_id' => [
+                'sometimes',
+                'nullable',
+                'integer',
+                'exists:equipos,id',
+            ],
+            'acudiente_id' => [
+                'sometimes',
+                'nullable',
+                'integer',
+                'exists:acudientes,id',
+            ],
+            // Campos para entrenador
+            'licencia' => [
+                'sometimes',
+                'string',
+                'max:100',
+            ],
+            'años_experiencia' => [
+                'sometimes',
+                'integer',
+                'min:0',
+                'max:50',
+            ],
+            'especialidad' => [
+                'sometimes',
+                'nullable',
+                'string',
+                'max:255',
+            ],
+            'certificaciones' => [
+                'sometimes',
+                'nullable',
+                'string',
+            ],
+            // Campos para acudiente
+            'relacion' => [
+                'sometimes',
+                'string',
+                'max:50',
+                Rule::in(['padre', 'madre', 'tutor', 'otro']),
+            ],
         ];
     }
 

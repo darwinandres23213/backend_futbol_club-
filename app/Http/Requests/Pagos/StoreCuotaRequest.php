@@ -25,15 +25,6 @@ class StoreCuotaRequest extends FormRequest
                 'min:0',
                 'max:9999999.99',
             ],
-            'fecha_inicio' => [
-                'required',
-                'date',
-            ],
-            'fecha_fin' => [
-                'required',
-                'date',
-                'after_or_equal:fecha_inicio',
-            ],
         ];
     }
 
@@ -48,13 +39,6 @@ class StoreCuotaRequest extends FormRequest
             'valor_mensual.numeric' => 'El valor mensual debe ser un número.',
             'valor_mensual.min' => 'El valor mensual no puede ser negativo.',
             'valor_mensual.max' => 'El valor mensual no puede ser mayor a 9999999.99.',
-
-            'fecha_inicio.required' => 'El campo fecha de inicio es obligatorio.',
-            'fecha_inicio.date' => 'La fecha de inicio debe ser una fecha válida.',
-
-            'fecha_fin.required' => 'El campo fecha de fin es obligatorio.',
-            'fecha_fin.date' => 'La fecha de fin debe ser una fecha válida.',
-            'fecha_fin.after_or_equal' => 'La fecha de fin debe ser igual o posterior a la fecha de inicio.',
         ];
     }
 }

@@ -18,41 +18,57 @@ class PagoJugadorService implements PagoJugadorServiceInterface
 
     public function getAll(array $with = []): Collection
     {
+        $defaultWith = ['jugador', 'cuota'];
+        $with = array_merge($defaultWith, $with);
         return $this->pagoJugadorRepository->all($with);
     }
 
     public function getPaginated(int $perPage = 15, array $with = []): LengthAwarePaginator
     {
+        $defaultWith = ['jugador', 'cuota'];
+        $with = array_merge($defaultWith, $with);
         return $this->pagoJugadorRepository->paginate($perPage, $with);
     }
 
     public function getById(int $id, array $with = []): PagoJugador
     {
+        $defaultWith = ['jugador', 'cuota'];
+        $with = array_merge($defaultWith, $with);
         return $this->pagoJugadorRepository->findOrFail($id, $with);
     }
 
     public function getByJugador(int $jugadorId, array $with = []): Collection
     {
+        $defaultWith = ['jugador', 'cuota'];
+        $with = array_merge($defaultWith, $with);
         return $this->pagoJugadorRepository->findByJugador($jugadorId, $with);
     }
 
     public function getByCuota(int $cuotaId, array $with = []): Collection
     {
+        $defaultWith = ['jugador', 'cuota'];
+        $with = array_merge($defaultWith, $with);
         return $this->pagoJugadorRepository->findByCuota($cuotaId, $with);
     }
 
     public function getByMesAnio(int $mes, int $anio, array $with = []): Collection
     {
+        $defaultWith = ['jugador', 'cuota'];
+        $with = array_merge($defaultWith, $with);
         return $this->pagoJugadorRepository->findByMesAnio($mes, $anio, $with);
     }
 
     public function getByJugadorMesAnio(int $jugadorId, int $mes, int $anio, array $with = []): ?PagoJugador
     {
+        $defaultWith = ['jugador', 'cuota'];
+        $with = array_merge($defaultWith, $with);
         return $this->pagoJugadorRepository->findByJugadorMesAnio($jugadorId, $mes, $anio, $with);
     }
 
     public function getByEstado(string $estado, array $with = []): Collection
     {
+        $defaultWith = ['jugador', 'cuota'];
+        $with = array_merge($defaultWith, $with);
         return $this->pagoJugadorRepository->findByEstado($estado, $with);
     }
 
@@ -99,6 +115,8 @@ class PagoJugadorService implements PagoJugadorServiceInterface
 
     public function search(array $filters, array $with = []): Collection
     {
+        $defaultWith = ['jugador', 'cuota'];
+        $with = array_merge($defaultWith, $with);
         return $this->pagoJugadorRepository->search($filters, $with);
     }
 }

@@ -22,9 +22,15 @@ class TorneoController extends Controller
     {
         $this->authorize('viewAny', Torneo::class);
 
-        $perPage = $request->get('per_page', 15);
-        $torneos = $this->torneoService->getPaginated($perPage);
+        $perPage = $request->get('per_page');
+        
+        // Si no se especifica per_page, devolver todos los torneos
+        if ($perPage === null) {
+            $torneos = $this->torneoService->getAll();
+            return $this->successResponse($torneos, 'Torneos obtenidos exitosamente');
+        }
 
+        $torneos = $this->torneoService->getPaginated((int) $perPage);
         return $this->successResponse($torneos, 'Torneos obtenidos exitosamente');
     }
 

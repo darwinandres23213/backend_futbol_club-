@@ -15,6 +15,19 @@ class EntrenamientoController extends Controller
 {
     use ApiResponse;
 
+    private const MSG_ENTRENAMIENTO_NO_ENCONTRADO = 'Entrenamiento no encontrado';
+    private const MSG_ENTRENAMIENTOS_OBTENIDOS = 'Entrenamientos obtenidos exitosamente';
+    private const MSG_ENTRENAMIENTO_OBTENIDO = 'Entrenamiento obtenido exitosamente';
+    private const MSG_ENTRENAMIENTO_CREADO = 'Entrenamiento creado exitosamente';
+    private const MSG_ENTRENAMIENTO_ACTUALIZADO = 'Entrenamiento actualizado exitosamente';
+    private const MSG_ENTRENAMIENTO_ELIMINADO = 'Entrenamiento eliminado exitosamente';
+    private const MSG_ENTRENAMIENTOS_EQUIPO = 'Entrenamientos del equipo obtenidos exitosamente';
+    private const MSG_ENTRENAMIENTOS_ENTRENADOR = 'Entrenamientos del entrenador obtenidos exitosamente';
+    private const MSG_ENTRENAMIENTOS_CANCHA = 'Entrenamientos de la cancha obtenidos exitosamente';
+    private const MSG_ENTRENAMIENTOS_FECHA = 'Entrenamientos de la fecha obtenidos exitosamente';
+    private const MSG_ENTRENAMIENTOS_RANGO = 'Entrenamientos del rango de fechas obtenidos exitosamente';
+    private const MSG_ERROR_CREAR_ENTRENAMIENTO = 'Error al crear entrenamiento: ';
+
     public function __construct(
         private readonly EntrenamientoServiceInterface $entrenamientoService
     ) {
@@ -24,10 +37,15 @@ class EntrenamientoController extends Controller
     {
         $this->authorize('viewAny', Entrenamiento::class);
 
-        $perPage = $request->get('per_page', 15);
-        $entrenamientos = $this->entrenamientoService->getPaginated($perPage);
+        $perPage = $request->get('per_page');
+        
+        if ($perPage === null) {
+            $entrenamientos = $this->entrenamientoService->getAll(['equipo', 'entrenador.usuario', 'cancha']);
+            return $this->successResponse($entrenamientos, self::MSG_ENTRENAMIENTOS_OBTENIDOS);
+        }
 
-        return $this->successResponse($entrenamientos, 'Entrenamientos obtenidos exitosamente');
+        $entrenamientos = $this->entrenamientoService->getPaginated((int) $perPage);
+        return $this->successResponse($entrenamientos, self::MSG_ENTRENAMIENTOS_OBTENIDOS);
     }
 
     public function show(int $id): JsonResponse
@@ -36,9 +54,9 @@ class EntrenamientoController extends Controller
             $entrenamiento = $this->entrenamientoService->getById($id);
             $this->authorize('view', $entrenamiento);
 
-            return $this->successResponse($entrenamiento, 'Entrenamiento obtenido exitosamente');
+            return $this->successResponse($entrenamiento, self::MSG_ENTRENAMIENTO_OBTENIDO);
         } catch (\Exception $e) {
-            return $this->notFoundResponse('Entrenamiento no encontrado');
+            return $this->notFoundResponse(self::MSG_ENTRENAMIENTO_NO_ENCONTRADO);
         }
     }
 
@@ -49,9 +67,9 @@ class EntrenamientoController extends Controller
         try {
             $entrenamiento = $this->entrenamientoService->create($request->validated());
 
-            return $this->successResponse($entrenamiento, 'Entrenamiento creado exitosamente', 201);
+            return $this->successResponse($entrenamiento, self::MSG_ENTRENAMIENTO_CREADO, 201);
         } catch (\Exception $e) {
-            return $this->errorResponse('Error al crear entrenamiento: ' . $e->getMessage(), 500);
+            return $this->errorResponse(self::MSG_ERROR_CREAR_ENTRENAMIENTO . $e->getMessage(), 500);
         }
     }
 
@@ -63,9 +81,9 @@ class EntrenamientoController extends Controller
 
             $entrenamiento = $this->entrenamientoService->update($id, $request->validated());
 
-            return $this->successResponse($entrenamiento, 'Entrenamiento actualizado exitosamente');
+            return $this->successResponse($entrenamiento, self::MSG_ENTRENAMIENTO_ACTUALIZADO);
         } catch (\Exception $e) {
-            return $this->notFoundResponse('Entrenamiento no encontrado');
+            return $this->notFoundResponse(self::MSG_ENTRENAMIENTO_NO_ENCONTRADO);
         }
     }
 
@@ -77,9 +95,9 @@ class EntrenamientoController extends Controller
 
             $this->entrenamientoService->delete($id);
 
-            return $this->successResponse(null, 'Entrenamiento eliminado exitosamente');
+            return $this->successResponse(null, self::MSG_ENTRENAMIENTO_ELIMINADO);
         } catch (\Exception $e) {
-            return $this->notFoundResponse('Entrenamiento no encontrado');
+            return $this->notFoundResponse(self::MSG_ENTRENAMIENTO_NO_ENCONTRADO);
         }
     }
 
@@ -89,7 +107,7 @@ class EntrenamientoController extends Controller
 
         $entrenamientos = $this->entrenamientoService->getByEquipo($equipoId);
 
-        return $this->successResponse($entrenamientos, 'Entrenamientos del equipo obtenidos exitosamente');
+        return $this->successResponse($entrenamientos, self::MSG_ENTRENAMIENTOS_EQUIPO);
     }
 
     public function byEntrenador(int $entrenadorId): JsonResponse
@@ -98,7 +116,7 @@ class EntrenamientoController extends Controller
 
         $entrenamientos = $this->entrenamientoService->getByEntrenador($entrenadorId);
 
-        return $this->successResponse($entrenamientos, 'Entrenamientos del entrenador obtenidos exitosamente');
+        return $this->successResponse($entrenamientos, self::MSG_ENTRENAMIENTOS_ENTRENADOR);
     }
 
     public function byCancha(int $canchaId): JsonResponse
@@ -107,7 +125,7 @@ class EntrenamientoController extends Controller
 
         $entrenamientos = $this->entrenamientoService->getByCancha($canchaId);
 
-        return $this->successResponse($entrenamientos, 'Entrenamientos de la cancha obtenidos exitosamente');
+        return $this->successResponse($entrenamientos, self::MSG_ENTRENAMIENTOS_CANCHA);
     }
 
     public function byFecha(Request $request): JsonResponse
@@ -117,7 +135,7 @@ class EntrenamientoController extends Controller
         $fecha = $request->get('fecha');
         $entrenamientos = $this->entrenamientoService->getByFecha($fecha);
 
-        return $this->successResponse($entrenamientos, 'Entrenamientos de la fecha obtenidos exitosamente');
+        return $this->successResponse($entrenamientos, self::MSG_ENTRENAMIENTOS_FECHA);
     }
 
     public function byRangoFechas(Request $request): JsonResponse
@@ -128,7 +146,7 @@ class EntrenamientoController extends Controller
         $fechaFin = $request->get('fecha_fin');
         $entrenamientos = $this->entrenamientoService->getByRangoFechas($fechaInicio, $fechaFin);
 
-        return $this->successResponse($entrenamientos, 'Entrenamientos del rango de fechas obtenidos exitosamente');
+        return $this->successResponse($entrenamientos, self::MSG_ENTRENAMIENTOS_RANGO);
     }
 }
 

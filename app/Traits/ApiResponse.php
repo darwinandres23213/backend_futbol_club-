@@ -3,6 +3,8 @@
 namespace App\Traits;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Log;
 
 trait ApiResponse
 {
@@ -40,6 +42,39 @@ trait ApiResponse
     protected function validationErrorResponse($errors, string $message = 'Error de validación'): JsonResponse
     {
         return $this->errorResponse($message, 422, $errors);
+    }
+
+    /**
+     * Manejar excepciones y devolver respuesta apropiada
+     * Oculta errores de base de datos y muestra mensaje genérico
+     */
+    protected function handleException(\Exception $e, string $defaultMessage = 'Error en el servidor'): JsonResponse
+    {
+        // Log del error completo para debugging
+        Log::error('Exception caught', [
+            'message' => $e->getMessage(),
+            'file' => $e->getFile(),
+            'line' => $e->getLine(),
+            'trace' => $e->getTraceAsString(),
+        ]);
+
+        // Si es un error de base de datos, mostrar mensaje genérico
+        if ($e instanceof QueryException) {
+            return $this->errorResponse('Error en el servidor. Por favor, intente nuevamente.', 500);
+        }
+
+        // Si es un error de validación, devolver el mensaje original
+        if ($e instanceof \Illuminate\Validation\ValidationException) {
+            return $this->validationErrorResponse($e->errors(), $e->getMessage());
+        }
+
+        // Para otros errores, mostrar mensaje genérico en producción
+        if (config('app.env') === 'production') {
+            return $this->errorResponse($defaultMessage, 500);
+        }
+
+        // En desarrollo, mostrar el mensaje real
+        return $this->errorResponse($e->getMessage(), 500);
     }
 }
 

@@ -11,6 +11,7 @@ use App\Models\Equipo\Equipo;
 use App\Models\Usuario\Acudiente;
 use App\Models\Pago\PagoJugador;
 use App\Models\Partido\Alineacion;
+use App\Models\Partido\EstadisticaPartido;
 
 class Jugador extends Model
 {
@@ -19,7 +20,6 @@ class Jugador extends Model
     protected $table = 'jugadores';
 
     protected $fillable = [
-        'nombre_completo',
         'fecha_nacimiento',
         'edad',
         'posicion',
@@ -67,6 +67,11 @@ class Jugador extends Model
     public function alineaciones(): HasMany
     {
         return $this->hasMany(Alineacion::class, 'jugador_id');
+    }
+
+    public function estadisticasPartido(): HasMany
+    {
+        return $this->hasMany(EstadisticaPartido::class, 'jugador_id');
     }
 }
 

@@ -27,8 +27,10 @@ use App\Services\Pagos\PagoJugadorService;
 use App\Services\Partidos\AlineacionService;
 use App\Services\Partidos\Contracts\AlineacionServiceInterface;
 use App\Services\Partidos\Contracts\DetallePartidoServiceInterface;
+use App\Services\Partidos\Contracts\EstadisticaPartidoServiceInterface;
 use App\Services\Partidos\Contracts\PartidoServiceInterface;
 use App\Services\Partidos\DetallePartidoService;
+use App\Services\Partidos\EstadisticaPartidoService;
 use App\Services\Partidos\PartidoService;
 use App\Services\TokenRecuperacion\Contracts\TokenRecuperacionServiceInterface;
 use App\Services\TokenRecuperacion\TokenRecuperacionService;
@@ -90,6 +92,7 @@ class ServiceServiceProvider extends ServiceProvider
         $this->app->bind(PartidoServiceInterface::class, PartidoService::class);
         $this->app->bind(DetallePartidoServiceInterface::class, DetallePartidoService::class);
         $this->app->bind(AlineacionServiceInterface::class, AlineacionService::class);
+        $this->app->bind(EstadisticaPartidoServiceInterface::class, EstadisticaPartidoService::class);
 
         // Inventario
         $this->app->bind(InventarioItemServiceInterface::class, InventarioItemService::class);

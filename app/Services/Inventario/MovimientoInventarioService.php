@@ -21,11 +21,15 @@ class MovimientoInventarioService implements MovimientoInventarioServiceInterfac
 
     public function getAll(array $with = []): Collection
     {
+        $defaultWith = ['item', 'usuario'];
+        $with = array_merge($defaultWith, $with);
         return $this->movimientoInventarioRepository->all($with);
     }
 
     public function getPaginated(int $perPage = 15, array $with = []): LengthAwarePaginator
     {
+        $defaultWith = ['item', 'usuario'];
+        $with = array_merge($defaultWith, $with);
         return $this->movimientoInventarioRepository->paginate($perPage, $with);
     }
 

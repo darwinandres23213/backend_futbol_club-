@@ -15,6 +15,15 @@ class CanchaController extends Controller
 {
     use ApiResponse;
 
+    private const MSG_CANCHA_NO_ENCONTRADA = 'Cancha no encontrada';
+    private const MSG_CANCHAS_OBTENIDAS = 'Canchas obtenidas exitosamente';
+    private const MSG_CANCHA_OBTENIDA = 'Cancha obtenida exitosamente';
+    private const MSG_CANCHA_CREADA = 'Cancha creada exitosamente';
+    private const MSG_CANCHA_ACTUALIZADA = 'Cancha actualizada exitosamente';
+    private const MSG_CANCHA_ELIMINADA = 'Cancha eliminada exitosamente';
+    private const MSG_CANCHAS_TIPO = 'Canchas del tipo obtenidas exitosamente';
+    private const MSG_ERROR_CREAR_CANCHA = 'Error al crear cancha: ';
+
     public function __construct(
         private readonly CanchaServiceInterface $canchaService
     ) {
@@ -27,7 +36,7 @@ class CanchaController extends Controller
         $perPage = $request->get('per_page', 15);
         $canchas = $this->canchaService->getPaginated($perPage);
 
-        return $this->successResponse($canchas, 'Canchas obtenidas exitosamente');
+        return $this->successResponse($canchas, self::MSG_CANCHAS_OBTENIDAS);
     }
 
     public function show(int $id): JsonResponse
@@ -36,9 +45,9 @@ class CanchaController extends Controller
             $cancha = $this->canchaService->getById($id);
             $this->authorize('view', $cancha);
 
-            return $this->successResponse($cancha, 'Cancha obtenida exitosamente');
+            return $this->successResponse($cancha, self::MSG_CANCHA_OBTENIDA);
         } catch (\Exception $e) {
-            return $this->notFoundResponse('Cancha no encontrada');
+            return $this->notFoundResponse(self::MSG_CANCHA_NO_ENCONTRADA);
         }
     }
 
@@ -49,9 +58,9 @@ class CanchaController extends Controller
         try {
             $cancha = $this->canchaService->create($request->validated());
 
-            return $this->successResponse($cancha, 'Cancha creada exitosamente', 201);
+            return $this->successResponse($cancha, self::MSG_CANCHA_CREADA, 201);
         } catch (\Exception $e) {
-            return $this->errorResponse('Error al crear cancha: ' . $e->getMessage(), 500);
+            return $this->errorResponse(self::MSG_ERROR_CREAR_CANCHA . $e->getMessage(), 500);
         }
     }
 
@@ -63,9 +72,9 @@ class CanchaController extends Controller
 
             $cancha = $this->canchaService->update($id, $request->validated());
 
-            return $this->successResponse($cancha, 'Cancha actualizada exitosamente');
+            return $this->successResponse($cancha, self::MSG_CANCHA_ACTUALIZADA);
         } catch (\Exception $e) {
-            return $this->notFoundResponse('Cancha no encontrada');
+            return $this->notFoundResponse(self::MSG_CANCHA_NO_ENCONTRADA);
         }
     }
 
@@ -77,9 +86,9 @@ class CanchaController extends Controller
 
             $this->canchaService->delete($id);
 
-            return $this->successResponse(null, 'Cancha eliminada exitosamente');
+            return $this->successResponse(null, self::MSG_CANCHA_ELIMINADA);
         } catch (\Exception $e) {
-            return $this->notFoundResponse('Cancha no encontrada');
+            return $this->notFoundResponse(self::MSG_CANCHA_NO_ENCONTRADA);
         }
     }
 
@@ -89,7 +98,7 @@ class CanchaController extends Controller
 
         $canchas = $this->canchaService->getByTipo($tipo);
 
-        return $this->successResponse($canchas, 'Canchas del tipo obtenidas exitosamente');
+        return $this->successResponse($canchas, self::MSG_CANCHAS_TIPO);
     }
 }
 

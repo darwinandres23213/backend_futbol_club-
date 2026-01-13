@@ -76,12 +76,6 @@ class StoreUsuarioRequest extends FormRequest
                 'before_or_equal:today',
             ],
             // Campos requeridos para jugador
-            'nombre_completo' => [
-                'required_if:rol,jugador',
-                'string',
-                'max:255',
-                'min:2',
-            ],
             'fecha_nacimiento' => [
                 'required_if:rol,jugador',
                 'date',
@@ -188,11 +182,6 @@ class StoreUsuarioRequest extends FormRequest
             'fecha_creacion.before_or_equal' => 'La fecha de creación no puede ser posterior a hoy.',
 
             // Mensajes para campos de jugador
-            'nombre_completo.required_if' => 'El campo nombre completo es obligatorio para jugadores.',
-            'nombre_completo.string' => 'El nombre completo debe ser una cadena de texto.',
-            'nombre_completo.max' => 'El nombre completo no puede tener más de 255 caracteres.',
-            'nombre_completo.min' => 'El nombre completo debe tener al menos 2 caracteres.',
-
             'fecha_nacimiento.required_if' => 'El campo fecha de nacimiento es obligatorio para jugadores.',
             'fecha_nacimiento.date' => 'La fecha de nacimiento debe ser una fecha válida.',
             'fecha_nacimiento.before_or_equal' => 'La fecha de nacimiento no puede ser mayor a la fecha actual.',

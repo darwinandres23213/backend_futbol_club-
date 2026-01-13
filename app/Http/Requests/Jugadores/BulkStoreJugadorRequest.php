@@ -21,12 +21,6 @@ class BulkStoreJugadorRequest extends FormRequest
                 'min:1',
                 'max:100',
             ],
-            'jugadores.*.nombre_completo' => [
-                'required',
-                'string',
-                'max:255',
-                'min:2',
-            ],
             'jugadores.*.fecha_nacimiento' => [
                 'required',
                 'date',
@@ -75,11 +69,6 @@ class BulkStoreJugadorRequest extends FormRequest
             'jugadores.array' => 'El campo jugadores debe ser un array.',
             'jugadores.min' => 'Debe incluir al menos un jugador.',
             'jugadores.max' => 'No se pueden procesar más de 100 jugadores a la vez.',
-
-            'jugadores.*.nombre_completo.required' => 'El campo nombre completo es obligatorio para todos los jugadores.',
-            'jugadores.*.nombre_completo.string' => 'El nombre completo debe ser una cadena de texto.',
-            'jugadores.*.nombre_completo.max' => 'El nombre completo no puede tener más de 255 caracteres.',
-            'jugadores.*.nombre_completo.min' => 'El nombre completo debe tener al menos 2 caracteres.',
 
             'jugadores.*.fecha_nacimiento.required' => 'El campo fecha de nacimiento es obligatorio para todos los jugadores.',
             'jugadores.*.fecha_nacimiento.date' => 'La fecha de nacimiento debe ser una fecha válida.',
@@ -135,10 +124,6 @@ class BulkStoreJugadorRequest extends FormRequest
         }
 
         $preparado = $jugador;
-
-        if (isset($jugador['nombre_completo'])) {
-            $preparado['nombre_completo'] = trim($jugador['nombre_completo']);
-        }
 
         if (isset($jugador['posicion'])) {
             $preparado['posicion'] = strtolower(trim($jugador['posicion']));

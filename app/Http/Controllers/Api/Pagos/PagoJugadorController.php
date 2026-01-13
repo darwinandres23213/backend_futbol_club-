@@ -22,9 +22,15 @@ class PagoJugadorController extends Controller
     {
         $this->authorize('viewAny', PagoJugador::class);
 
-        $perPage = $request->get('per_page', 15);
-        $pagos = $this->pagoJugadorService->getPaginated($perPage);
+        $perPage = $request->get('per_page');
+        
+        // Si no se especifica per_page, devolver todos los pagos
+        if ($perPage === null) {
+            $pagos = $this->pagoJugadorService->getAll();
+            return $this->successResponse($pagos, 'Pagos obtenidos exitosamente');
+        }
 
+        $pagos = $this->pagoJugadorService->getPaginated((int) $perPage);
         return $this->successResponse($pagos, 'Pagos obtenidos exitosamente');
     }
 

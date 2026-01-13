@@ -41,10 +41,10 @@ class CuotaRepository implements CuotaRepositoryInterface
 
     public function findActivaByCategoria(int $categoriaId, \Carbon\Carbon $fecha, array $with = []): ?Cuota
     {
+        // Como ya no hay fechas, devolvemos la última cuota creada de esa categoría
         return $this->model->with($with)
             ->where('categoria_id', $categoriaId)
-            ->where('fecha_inicio', '<=', $fecha)
-            ->where('fecha_fin', '>=', $fecha)
+            ->orderBy('created_at', 'desc')
             ->first();
     }
 

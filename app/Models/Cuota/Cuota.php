@@ -18,14 +18,10 @@ class Cuota extends Model
     protected $fillable = [
         'categoria_id',
         'valor_mensual',
-        'fecha_inicio',
-        'fecha_fin',
     ];
 
     protected $casts = [
         'valor_mensual' => 'decimal:2',
-        'fecha_inicio' => 'date',
-        'fecha_fin' => 'date',
     ];
 
     // Relaciones

@@ -12,6 +12,16 @@ class EntrenadorController extends Controller
 {
     use ApiResponse;
 
+    private const MSG_ENTRENADOR_NO_ENCONTRADO = 'Entrenador no encontrado';
+    private const MSG_ENTRENADOR_NO_ENCONTRADO_USUARIO = 'Entrenador no encontrado para el usuario';
+    private const MSG_ENTRENADORES_OBTENIDOS = 'Entrenadores obtenidos exitosamente';
+    private const MSG_ENTRENADOR_OBTENIDO = 'Entrenador obtenido exitosamente';
+    private const MSG_ENTRENADOR_CREADO = 'Entrenador creado exitosamente';
+    private const MSG_ENTRENADOR_ACTUALIZADO = 'Entrenador actualizado exitosamente';
+    private const MSG_ENTRENADOR_ELIMINADO = 'Entrenador eliminado exitosamente';
+    private const MSG_ERROR_CREAR_ENTRENADOR = 'Error al crear entrenador: ';
+    private const MSG_ERROR_LICENCIA_REQUERIDA = 'El parámetro licencia es requerido';
+
     public function __construct(
         private readonly EntrenadorServiceInterface $entrenadorService
     ) {
@@ -21,7 +31,7 @@ class EntrenadorController extends Controller
     {
         $entrenadores = $this->entrenadorService->getAll();
 
-        return $this->successResponse($entrenadores, 'Entrenadores obtenidos exitosamente');
+        return $this->successResponse($entrenadores, self::MSG_ENTRENADORES_OBTENIDOS);
     }
 
     public function show(int $id): JsonResponse
@@ -29,9 +39,9 @@ class EntrenadorController extends Controller
         try {
             $entrenador = $this->entrenadorService->getById($id);
 
-            return $this->successResponse($entrenador, 'Entrenador obtenido exitosamente');
+            return $this->successResponse($entrenador, self::MSG_ENTRENADOR_OBTENIDO);
         } catch (\Exception $e) {
-            return $this->notFoundResponse('Entrenador no encontrado');
+            return $this->notFoundResponse(self::MSG_ENTRENADOR_NO_ENCONTRADO);
         }
     }
 
@@ -40,9 +50,9 @@ class EntrenadorController extends Controller
         try {
             $entrenador = $this->entrenadorService->create($request->all());
 
-            return $this->successResponse($entrenador, 'Entrenador creado exitosamente', 201);
+            return $this->successResponse($entrenador, self::MSG_ENTRENADOR_CREADO, 201);
         } catch (\Exception $e) {
-            return $this->errorResponse('Error al crear entrenador: ' . $e->getMessage(), 500);
+            return $this->errorResponse(self::MSG_ERROR_CREAR_ENTRENADOR . $e->getMessage(), 500);
         }
     }
 
@@ -51,9 +61,9 @@ class EntrenadorController extends Controller
         try {
             $entrenador = $this->entrenadorService->update($id, $request->all());
 
-            return $this->successResponse($entrenador, 'Entrenador actualizado exitosamente');
+            return $this->successResponse($entrenador, self::MSG_ENTRENADOR_ACTUALIZADO);
         } catch (\Exception $e) {
-            return $this->notFoundResponse('Entrenador no encontrado');
+            return $this->notFoundResponse(self::MSG_ENTRENADOR_NO_ENCONTRADO);
         }
     }
 
@@ -62,9 +72,9 @@ class EntrenadorController extends Controller
         try {
             $this->entrenadorService->delete($id);
 
-            return $this->successResponse(null, 'Entrenador eliminado exitosamente');
+            return $this->successResponse(null, self::MSG_ENTRENADOR_ELIMINADO);
         } catch (\Exception $e) {
-            return $this->notFoundResponse('Entrenador no encontrado');
+            return $this->notFoundResponse(self::MSG_ENTRENADOR_NO_ENCONTRADO);
         }
     }
 
@@ -73,10 +83,10 @@ class EntrenadorController extends Controller
         $entrenador = $this->entrenadorService->getByUsuario($usuarioId);
 
         if (!$entrenador) {
-            return $this->notFoundResponse('Entrenador no encontrado para el usuario');
+            return $this->notFoundResponse(self::MSG_ENTRENADOR_NO_ENCONTRADO_USUARIO);
         }
 
-        return $this->successResponse($entrenador, 'Entrenador obtenido exitosamente');
+        return $this->successResponse($entrenador, self::MSG_ENTRENADOR_OBTENIDO);
     }
 
     public function byLicencia(Request $request): JsonResponse
@@ -84,16 +94,16 @@ class EntrenadorController extends Controller
         $licencia = $request->get('licencia');
         
         if (!$licencia) {
-            return $this->errorResponse('El parámetro licencia es requerido', 400);
+            return $this->errorResponse(self::MSG_ERROR_LICENCIA_REQUERIDA, 400);
         }
 
         $entrenador = $this->entrenadorService->getByLicencia($licencia);
 
         if (!$entrenador) {
-            return $this->notFoundResponse('Entrenador no encontrado');
+            return $this->notFoundResponse(self::MSG_ENTRENADOR_NO_ENCONTRADO);
         }
 
-        return $this->successResponse($entrenador, 'Entrenador obtenido exitosamente');
+        return $this->successResponse($entrenador, self::MSG_ENTRENADOR_OBTENIDO);
     }
 }
 
